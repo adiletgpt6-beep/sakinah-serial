@@ -3,7 +3,7 @@
 import json, os, wave
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EP = "ep01"; SR = 44100; OFF = 2.5; DUR = 66.8; N = int(SR * (OFF + DUR))  # OFF — заставка сериала
+EP = "ep01"; SR = 44100; OFF = 0.0; DUR = 66.8; N = int(SR * (OFF + DUR))  # OFF — заставка сериала
 rnd = np.random.default_rng(3)
 L = np.zeros(N); R = np.zeros(N)
 def add(sig, st, g=1.0, pan=0.0):
@@ -83,11 +83,6 @@ add(pad([hz(62), hz(66), hz(69), hz(74)], 5.2, 0.6), 56.9, 0.11); add(pad([hz(59
 for i, m in enumerate([74, 78, 81, 78, 76, 74, 78, 86, 83, 81, 78, 76, 74, 78, 81, 86]): add(pluck(hz(m), 1.0), 57.0 + i * 0.6, 0.18, 0.2)
 for st in (59.1, 61.2): add(np.sin(2 * np.pi * 1320 * T(0.3)) * np.exp(-12 * T(0.3)), st, 0.12)  # появление строк плашки
 for k, m in enumerate([88, 93]): add(np.sin(2 * np.pi * hz(m) * T(0.8)) * np.exp(-5 * T(0.8)), 64.35 + k * 0.09, 0.16)  # «жазылдыңыз» дзинь
-# --- заставка сериала (до начала эпизода) ---
-t = T(2.2); add((np.sin(2 * np.pi * 50 * t) * np.exp(-3 * t) + 0.4 * noise(2.2, 0.05)[:len(t)] * np.exp(-4 * t)), -OFF + 0.1, 0.6)  # удар
-add(pad([hz(62), hz(69), hz(74), hz(78)], 2.4, 0.3), -OFF, 0.14)
-for i, m in enumerate([62, 66, 69, 74, 78, 81]): add(pluck(hz(m), 1.2), -OFF + 0.15 + i * 0.09, 0.2, (i % 2) - 0.5)
-t = T(1.2); add(sum(np.sin(2 * np.pi * hz(m) * t) for m in (93, 98, 100)) / 3 * np.exp(-3 * t), -OFF + 0.75, 0.1)  # блеск
 
 music = np.stack([L, R]); voice = np.zeros(N)
 for l in json.load(open(os.path.join(ROOT, "build", EP, "lines.json"))):

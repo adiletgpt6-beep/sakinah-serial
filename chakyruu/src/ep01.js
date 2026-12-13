@@ -9,7 +9,7 @@ const S = [ // [начало, функция]
   [33.6, sDos], [38.4, sPhone], [42.8, sAzamatHappy], [46.6, sNight], [50.6, sAidanaDoor], [54.4, sToBeCont], [56.9, sStudio],
 ];
 const END = 66.8;   // конец эпизода (время эпизода)
-const OFF = 2.5;    // заставка сериала перед эпизодом
+const OFF = 0;      // без отдельной заставки — название поверх первой сцены
 
 function cam(ctx, cx, cy, z) { ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-cx, -cy); }
 function bgLayer(name, blur, draw, t) { const [c, x] = layer(name); draw(x, t); drawBlurred(ctx, c, blur); }
@@ -482,61 +482,22 @@ function subs(ctx, t) {
   if (SHOW_RU && c.ru) subtitle(ctx, c.ru, y + (c.ky.length > 30 ? 120 : 76), 'rgba(255,255,255,0.8)', 34, a * 0.9);
 }
 
-// заставка сериала: «ЧАКЫРУУ · мультсериал · 1-бөлүм» (T — время ролика, 0..OFF)
-function seriesIntro(ctx, T) {
-  ctx.fillStyle = rg(ctx, W / 2, H * 0.45, 0, 1200, [[0, '#6a1a2e'], [0.55, '#2c0a18'], [1, '#0a0306']]); ctx.fillRect(0, 0, W, H);
-  const tex = shyrdakTex(); ctx.save(); ctx.globalAlpha = 0.16; ctx.drawImage(tex, -100, 80, W + 200, 320); ctx.drawImage(tex, -100, H - 400, W + 200, 320); ctx.restore();
-  // тундук (купол юрты) — золотое кольцо
-  const ap = easeOut(range(T, 0, 0.6));
-  ctx.save(); ctx.translate(W / 2, 900); ctx.rotate(T * 0.12); ctx.globalAlpha = 0.55 * ap; ctx.strokeStyle = '#e2b84a'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(0, 0, 400 * (0.8 + 0.2 * ap), 0, 7); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 370 * (0.8 + 0.2 * ap), 0, 7); ctx.stroke();
-  for (let i = 0; i < 24; i++) { ctx.rotate(Math.PI / 12); ctx.beginPath(); ctx.moveTo(380, 0); ctx.lineTo(410, 0); ctx.stroke(); }
-  ctx.restore();
-  // золотые искры
-  const r = rng(77); for (let i = 0; i < 40; i++) { const ph = (T * 0.25 + r()) % 1, x = r() * W, y = H - ph * H; ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.8; glow(ctx, x, y, 8 + r() * 16, 'rgba(255,214,120,1)'); }
-  ctx.globalAlpha = 1;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  // «мультсериал»
-  const a1 = clamp(T / 0.3); ctx.globalAlpha = a1; ctx.letterSpacing = '14px'; ctx.fillStyle = '#f6e3b8'; ctx.font = '800 44px Montserrat'; ctx.fillText('МУЛЬТСЕРИАЛ', W / 2 + 7, 700); ctx.letterSpacing = '0px';
-  // ЧАКЫРУУ — большие золотые буквы
-  const pop = easeOut(range(T, 0.1, 0.55)), sc = 0.6 + 0.4 * pop + Math.sin(range(T, 0.1, 0.7) * Math.PI) * 0.06;
-  ctx.save(); ctx.globalAlpha = clamp(pop * 2); ctx.translate(W / 2, 900); ctx.scale(sc, sc);
-  ctx.font = '900 178px Montserrat'; ctx.lineJoin = 'round';
-  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; ctx.strokeStyle = '#3a0c10'; ctx.lineWidth = 22; ctx.strokeText('ЧАКЫРУУ', 0, 60); ctx.shadowColor = 'transparent';
-  ctx.fillStyle = lg(ctx, 0, -80, 0, 70, [[0, '#fff2b0'], [0.45, '#f2c94c'], [1, '#b8781e']]); ctx.fillText('ЧАКЫРУУ', 0, 60);
-  // блик
-  const sx = lerp(-700, 700, range(T, 0.7, 1.4)); ctx.globalCompositeOperation = 'source-atop';
-  ctx.fillStyle = lg(ctx, sx - 120, 0, sx + 120, 0, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.85)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(-700, -120, 1400, 220);
-  ctx.restore();
-  // орнамент-линия
-  const a2 = easeOut(range(T, 0.5, 0.9)); ctx.globalAlpha = a2; ctx.strokeStyle = '#e2b84a'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(W / 2 - 330 * a2, 1010); ctx.lineTo(W / 2 - 30, 1010); ctx.moveTo(W / 2 + 30, 1010); ctx.lineTo(W / 2 + 330 * a2, 1010); ctx.stroke();
-  ctx.fillStyle = '#ff7a9a'; ctx.font = '900 40px Montserrat'; ctx.fillText('♥', W / 2, 1024);
-  // плашка 1-БӨЛҮМ
-  const a3 = easeOut(range(T, 0.7, 1.05)); if (a3 > 0) {
-    ctx.save(); ctx.globalAlpha = a3; ctx.translate(W / 2, 1110); ctx.scale(0.8 + 0.2 * a3, 0.8 + 0.2 * a3);
-    ctx.fillStyle = '#c4213f'; ctx.beginPath(); ctx.roundRect(-190, -52, 380, 104, 52); ctx.fill(); ctx.strokeStyle = '#f2c94c'; ctx.lineWidth = 5; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = '900 56px Montserrat'; ctx.fillText('1-БӨЛҮМ', 0, 20); ctx.restore();
-  }
-  const a4 = clamp((T - 1.1) * 3); ctx.globalAlpha = a4; ctx.fillStyle = 'rgba(255,240,230,0.92)'; ctx.font = 'italic 800 44px Montserrat'; ctx.fillText('Бир чакыруу тойду буза жаздады...', W / 2, 1250);
-  ctx.globalAlpha = 1;
-  post(ctx, T, { vignette: 0.5, tint: 'rgba(255,170,110,0.06)', grain: 0.06 });
-  const fo = range(T, OFF - 0.3, OFF); if (fo > 0) { ctx.fillStyle = `rgba(0,0,0,${fo})`; ctx.fillRect(0, 0, W, H); }
-}
-// маленький значок серии в углу (чтобы было понятно: это сериал)
-function seriesBadge(ctx, t) {
-  if (t >= 54.4) return;
-  const a = clamp(t / 0.6) * 0.9; ctx.save(); ctx.globalAlpha = a;
-  ctx.fillStyle = 'rgba(20,6,12,0.55)'; ctx.beginPath(); ctx.roundRect(36, 44, 350, 62, 31); ctx.fill();
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f2c94c'; ctx.font = '900 30px Montserrat'; ctx.fillText('ЧАКЫРУУ', 62, 77);
-  const wq = ctx.measureText('ЧАКЫРУУ').width; ctx.fillStyle = '#ffffff'; ctx.font = '800 26px Montserrat'; ctx.fillText('· 1-бөлүм', 62 + wq + 14, 77);
+// название сериала и номер серии — просто текстом поверх первой сцены (без плашек)
+function openTitle(ctx, t) {
+  const a = clamp((t - 0.2) / 0.4) * (1 - range(t, 3.4, 4.0)); if (a <= 0) return;
+  const pop = 1 + (1 - easeOut(range(t, 0.2, 0.6))) * 0.15;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  ctx.translate(W / 2, 330); ctx.scale(pop, pop);
+  ctx.font = '900 130px Montserrat'; ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  ctx.strokeStyle = 'rgba(40,10,14,0.85)'; ctx.lineWidth = 16; ctx.strokeText('ЧАКЫРУУ', 0, 0); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = lg(ctx, 0, -100, 0, 10, [[0, '#fff2b0'], [0.5, '#f2c94c'], [1, '#c08a2a']]); ctx.fillText('ЧАКЫРУУ', 0, 0);
+  ctx.font = '900 62px Montserrat'; ctx.lineWidth = 10; ctx.strokeText('1-бөлүм', 0, 95); ctx.fillStyle = '#ffffff'; ctx.fillText('1-бөлүм', 0, 95);
   ctx.restore();
 }
 
 function renderFrame(T) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  if (T < OFF) { ctx.save(); seriesIntro(ctx, T); ctx.restore(); return; }
   const t = T - OFF;
   let i = S.length - 1; while (i > 0 && t < S[i][0]) i--;
   ctx.save(); S[i][1](ctx, t, t - S[i][0]); ctx.restore();
@@ -545,8 +506,7 @@ function renderFrame(T) {
   post(ctx, t, { vignette: night ? 0.7 : 0.42, tint: night ? 'rgba(80,110,200,0.15)' : 'rgba(255,170,110,0.12)', grain: 0.07 });
   // мягкие склейки
   S.forEach(([c]) => { const d = Math.abs(t - c); if (c > 0 && d < 0.07) { ctx.fillStyle = `rgba(0,0,0,${(1 - d / 0.07) * 0.35})`; ctx.fillRect(0, 0, W, H); } });
-  if (t < 0.25) { ctx.fillStyle = `rgba(0,0,0,${1 - t / 0.25})`; ctx.fillRect(0, 0, W, H); }
-  seriesBadge(ctx, t);
+  openTitle(ctx, t);
   subs(ctx, t);
   const fe = range(t, END - 0.4, END); if (fe > 0) { ctx.fillStyle = `rgba(0,0,0,${fe})`; ctx.fillRect(0, 0, W, H); }
 }

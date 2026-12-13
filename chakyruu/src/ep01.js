@@ -6,9 +6,9 @@ const SHOW_RU = false; // русские субтитры выключены п�
 const S = [ // [начало, функция]
   [0.0, sPropose], [4.6, sYes], [9.6, sApa], [13.7, sAzamatShock], [16.2, sApa2],
   [19.0, sAidanaCard], [22.0, sCardInsert], [24.8, sAzamatWhat], [26.4, sAidanaAngry], [29.5, sTrash],
-  [33.6, sDos], [38.4, sPhone], [42.8, sAzamatHappy], [46.6, sNight], [50.6, sAidanaDoor], [54.4, sToBeCont], [56.9, sStudio],
+  [33.6, sDos], [38.4, sPhone], [42.8, sAzamatHappy], [46.6, sNight], [50.6, sAidanaDoor], [54.4, sStudio],
 ];
-const END = 66.8;   // конец эпизода (время эпизода)
+const END = 64.3;   // конец эпизода (время эпизода)
 const OFF = 0;      // без отдельной заставки — название поверх первой сцены
 
 function cam(ctx, cx, cy, z) { ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-cx, -cy); }
@@ -502,7 +502,7 @@ function renderFrame(T) {
   let i = S.length - 1; while (i > 0 && t < S[i][0]) i--;
   ctx.save(); S[i][1](ctx, t, t - S[i][0]); ctx.restore();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  const night = t >= 46.6 && t < 56.9;
+  const night = t >= 46.6 && t < 54.4;
   post(ctx, t, { vignette: night ? 0.7 : 0.42, tint: night ? 'rgba(80,110,200,0.15)' : 'rgba(255,170,110,0.12)', grain: 0.07 });
   // мягкие склейки
   S.forEach(([c]) => { const d = Math.abs(t - c); if (c > 0 && d < 0.07) { ctx.fillStyle = `rgba(0,0,0,${(1 - d / 0.07) * 0.35})`; ctx.fillRect(0, 0, W, H); } });

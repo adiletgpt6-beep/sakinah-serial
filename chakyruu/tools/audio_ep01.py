@@ -3,7 +3,7 @@
 import json, os, wave
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EP = "ep01"; SR = 44100; OFF = 0.0; DUR = 66.8; N = int(SR * (OFF + DUR))  # OFF — заставка сериала
+EP = "ep01"; SR = 44100; OFF = 0.0; DUR = 64.3; N = int(SR * (OFF + DUR))  # OFF — заставка сериала
 rnd = np.random.default_rng(3)
 L = np.zeros(N); R = np.zeros(N)
 def add(sig, st, g=1.0, pan=0.0):
@@ -70,19 +70,16 @@ for i in range(int((46.4 - 34.0) / (b / 2))):
 add(noise(0.35, 0.6) * env(int(0.35 * SR), 0.2, 0.1), 39.75, 0.3)  # свуш на крупный план
 for k, st in enumerate([38.7, 40.6, 41.25, 41.85]): add(np.sin(2 * np.pi * (900 + 300 * k) * T(0.08)) * np.exp(-40 * T(0.08)), st, 0.25)  # клики UI
 add(noise(0.4, 0.7) * np.exp(-8 * T(0.4)), 43.0, 0.25)  # конфетти
-# --- 46.6–56.9 ночь и драма ---
-add(pad([hz(38), hz(45)], 10.3, 1.5), 46.6, 0.18)
+# --- 46.6–54.4 ночь и драма ---
+add(pad([hz(38), hz(45)], 7.8, 1.2), 46.6, 0.18)
 t = T(0.5); add(np.sign(np.sin(2 * np.pi * 160 * t)) * (np.sin(2 * np.pi * 18 * t) > 0) * env(len(t), 0.01, 0.05), 47.1, 0.06)  # вибро
 add(np.sin(2 * np.pi * 1320 * T(0.4)) * np.exp(-8 * T(0.4)) + np.sin(2 * np.pi * 1760 * T(0.4)) * np.exp(-8 * T(0.4)), 47.25, 0.15)  # пинг
 t = T(3.4); add(np.sin(2 * np.pi * (40 + 25 * t / 3.4) * t) * (t / 3.4) ** 2, 50.8, 0.4)  # нарастание
-for k, st in enumerate([54.4, 54.85, 55.3]):  # «дун-дун-дун»
-    t = T(1.4 if k == 2 else 0.4); s = (np.sin(2 * np.pi * hz(36 - k) * t) + 0.6 * np.sign(np.sin(2 * np.pi * hz(48 - k) * t))) * np.exp(-2.5 * t)
-    add(lp(s, 0.15), st, 0.55)
-# --- 56.9–62 тёплый аутро ---
-add(pad([hz(62), hz(66), hz(69), hz(74)], 5.2, 0.6), 56.9, 0.11); add(pad([hz(59), hz(62), hz(66), hz(71)], 5.0, 0.6), 61.8, 0.11)
-for i, m in enumerate([74, 78, 81, 78, 76, 74, 78, 86, 83, 81, 78, 76, 74, 78, 81, 86]): add(pluck(hz(m), 1.0), 57.0 + i * 0.6, 0.18, 0.2)
-for st in (59.1, 61.2): add(np.sin(2 * np.pi * 1320 * T(0.3)) * np.exp(-12 * T(0.3)), st, 0.12)  # появление строк плашки
-for k, m in enumerate([88, 93]): add(np.sin(2 * np.pi * hz(m) * T(0.8)) * np.exp(-5 * T(0.8)), 64.35 + k * 0.09, 0.16)  # «жазылдыңыз» дзинь
+# --- 54.4–64.3 тёплый аутро ---
+add(pad([hz(62), hz(66), hz(69), hz(74)], 5.2, 0.6), 54.4, 0.11); add(pad([hz(59), hz(62), hz(66), hz(71)], 5.0, 0.6), 59.3, 0.11)
+for i, m in enumerate([74, 78, 81, 78, 76, 74, 78, 86, 83, 81, 78, 76, 74, 78, 81, 86]): add(pluck(hz(m), 1.0), 54.5 + i * 0.6, 0.18, 0.2)
+for st in (56.6, 58.7): add(np.sin(2 * np.pi * 1320 * T(0.3)) * np.exp(-12 * T(0.3)), st, 0.12)  # появление строк плашки
+for k, m in enumerate([88, 93]): add(np.sin(2 * np.pi * hz(m) * T(0.8)) * np.exp(-5 * T(0.8)), 61.85 + k * 0.09, 0.16)  # «жазылдыңыз» дзинь
 
 music = np.stack([L, R]); voice = np.zeros(N)
 for l in json.load(open(os.path.join(ROOT, "build", EP, "lines.json"))):

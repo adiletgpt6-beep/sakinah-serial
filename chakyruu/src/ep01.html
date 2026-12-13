@@ -11,7 +11,7 @@ html,body{margin:0;background:#000}canvas{display:block}
 <script>
 // реальный экран админки sakinah.day (ответ гостя)
 const SCR = {};
-window.SCR_READY = new Promise((ok, bad) => { const im = new Image(); im.onload = () => { SCR.adm = im; ok(); }; im.onerror = () => bad(new Error('img')); im.src = '../assets/screens/adm_night_v1.jpg'; });
+window.SCR_READY = Promise.all([['adm','adm_night_v1'],['tpl_env_aiperi','tpl_env_aiperi'],['tpl_venue','tpl_venue'],['tpl_rsvp','tpl_rsvp']].map(([k, n]) => new Promise((ok, bad) => { const im = new Image(); im.onload = () => { SCR[k] = im; ok(); }; im.onerror = () => bad(new Error('img ' + n)); im.src = '../assets/screens/' + n + '.jpg'; })));
 </script>
-<script src="engine.js"></script><script src="characters_base.js"></script><script src="props.js"></script><script src="kg_characters.js"></script><script src="kg_props.js"></script><script src="ep01.js"></script>
+<script src="engine.js"></script><script src="characters_base.js"></script><script src="props.js"></script><script src="kg_characters.js"></script><script src="kg_props.js"></script><script src="kg_rig.js"></script><script src="ep01.js"></script>
 </body></html>

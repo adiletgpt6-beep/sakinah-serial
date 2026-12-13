@@ -3,12 +3,12 @@
 import json, os, wave
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EP = "ep01"; SR = 44100; DUR = 62.0; N = int(SR * DUR)
+EP = "ep01"; SR = 44100; OFF = 2.5; DUR = 66.8; N = int(SR * (OFF + DUR))  # OFF — заставка сериала
 rnd = np.random.default_rng(3)
 L = np.zeros(N); R = np.zeros(N)
 def add(sig, st, g=1.0, pan=0.0):
-    i = int(st * SR); j = min(N, i + len(sig))
-    if j <= i: return
+    i = int((st + OFF) * SR); j = min(N, i + len(sig))
+    if j <= i or i < 0: return
     s = sig[: j - i] * g; L[i:j] += s * (1 - max(0, pan)); R[i:j] += s * (1 + min(0, pan))
 def T(d): return np.arange(int(d * SR)) / SR
 def env(n, a=0.01, r=0.2):
@@ -35,10 +35,10 @@ def hat(): n = int(0.05 * SR); return rnd.normal(0, 1, n) * np.exp(-np.arange(n)
 def noise(d, k=0.2): return lp(rnd.normal(0, 1, int(d * SR)), k)
 
 # --- 0–9.4 романтика: пэд + комуз ---
-add(pad([hz(62), hz(66), hz(69)], 5.2), 0, 0.12); add(pad([hz(59), hz(62), hz(66)], 4.6), 4.8, 0.12)
+add(pad([hz(62), hz(66), hz(69)], 5.2), 0, 0.12); add(pad([hz(59), hz(62), hz(66)], 5.0), 4.6, 0.12)
 mel = [74, 76, 78, 81, 78, 76, 74, 76, 78, 76, 74, 71]
 for i, m in enumerate(mel): add(pluck(hz(m), 1.2), 0.4 + i * 0.72, 0.22, 0.2)
-for k in range(8): add(np.sin(2 * np.pi * hz(86 + (k % 4) * 2) * T(1.5)) * np.exp(-3 * T(1.5)), 5.2 + k * 0.12, 0.05, (k % 2) - 0.5)  # блёстки на «Ооба!»
+for k in range(8): add(np.sin(2 * np.pi * hz(86 + (k % 4) * 2) * T(1.5)) * np.exp(-3 * T(1.5)), 4.7 + k * 0.12, 0.05, (k % 2) - 0.5)  # блёстки на «Ооба!»
 # --- 9.4–19 комедия: прыгающий бас ---
 bpm = 128; b = 60 / bpm
 for i in range(int((19.0 - 9.4) / b)):
@@ -67,7 +67,8 @@ for i in range(int((46.4 - 34.0) / (b / 2))):
     if i % 2 == 0: add(kick(), st, 0.3 if i % 4 == 0 else 0.15)
     if i % 4 == 2: add(noise(0.12, 0.6) * np.exp(-25 * T(0.12)), st, 0.18)
     add(pluck(hz([45, 45, 43, 41][(i // 8) % 4]), 0.5), st, 0.12 if i % 4 == 0 else 0)
-for k, st in enumerate([39.4, 40.4, 41.2, 42.0]): add(np.sin(2 * np.pi * (900 + 300 * k) * T(0.08)) * np.exp(-40 * T(0.08)), st, 0.25)  # клики UI
+add(noise(0.35, 0.6) * env(int(0.35 * SR), 0.2, 0.1), 39.75, 0.3)  # свуш на крупный план
+for k, st in enumerate([38.7, 40.6, 41.25, 41.85]): add(np.sin(2 * np.pi * (900 + 300 * k) * T(0.08)) * np.exp(-40 * T(0.08)), st, 0.25)  # клики UI
 add(noise(0.4, 0.7) * np.exp(-8 * T(0.4)), 43.0, 0.25)  # конфетти
 # --- 46.6–56.9 ночь и драма ---
 add(pad([hz(38), hz(45)], 10.3, 1.5), 46.6, 0.18)
@@ -78,14 +79,21 @@ for k, st in enumerate([54.4, 54.85, 55.3]):  # «дун-дун-дун»
     t = T(1.4 if k == 2 else 0.4); s = (np.sin(2 * np.pi * hz(36 - k) * t) + 0.6 * np.sign(np.sin(2 * np.pi * hz(48 - k) * t))) * np.exp(-2.5 * t)
     add(lp(s, 0.15), st, 0.55)
 # --- 56.9–62 тёплый аутро ---
-add(pad([hz(62), hz(66), hz(69), hz(74)], 5.1, 0.6), 56.9, 0.11)
-for i, m in enumerate([74, 78, 81, 78, 76, 74, 78, 86]): add(pluck(hz(m), 1.0), 57.0 + i * 0.6, 0.18, 0.2)
+add(pad([hz(62), hz(66), hz(69), hz(74)], 5.2, 0.6), 56.9, 0.11); add(pad([hz(59), hz(62), hz(66), hz(71)], 5.0, 0.6), 61.8, 0.11)
+for i, m in enumerate([74, 78, 81, 78, 76, 74, 78, 86, 83, 81, 78, 76, 74, 78, 81, 86]): add(pluck(hz(m), 1.0), 57.0 + i * 0.6, 0.18, 0.2)
+for st in (59.1, 61.2): add(np.sin(2 * np.pi * 1320 * T(0.3)) * np.exp(-12 * T(0.3)), st, 0.12)  # появление строк плашки
+for k, m in enumerate([88, 93]): add(np.sin(2 * np.pi * hz(m) * T(0.8)) * np.exp(-5 * T(0.8)), 64.35 + k * 0.09, 0.16)  # «жазылдыңыз» дзинь
+# --- заставка сериала (до начала эпизода) ---
+t = T(2.2); add((np.sin(2 * np.pi * 50 * t) * np.exp(-3 * t) + 0.4 * noise(2.2, 0.05)[:len(t)] * np.exp(-4 * t)), -OFF + 0.1, 0.6)  # удар
+add(pad([hz(62), hz(69), hz(74), hz(78)], 2.4, 0.3), -OFF, 0.14)
+for i, m in enumerate([62, 66, 69, 74, 78, 81]): add(pluck(hz(m), 1.2), -OFF + 0.15 + i * 0.09, 0.2, (i % 2) - 0.5)
+t = T(1.2); add(sum(np.sin(2 * np.pi * hz(m) * t) for m in (93, 98, 100)) / 3 * np.exp(-3 * t), -OFF + 0.75, 0.1)  # блеск
 
 music = np.stack([L, R]); voice = np.zeros(N)
 for l in json.load(open(os.path.join(ROOT, "build", EP, "lines.json"))):
     with wave.open(l["file"]) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     x = x / (np.abs(x).max() + 1e-9) * 0.85
-    i = int(l["start"] * SR); j = min(N, i + len(x)); voice[i:j] += x[: j - i]
+    i = int((l["start"] + OFF) * SR); j = min(N, i + len(x)); voice[i:j] += x[: j - i]
 duck = 1 - 0.5 * np.clip(lp((np.abs(voice) > 0.02).astype(float), 0.0005) * 3, 0, 1)
 music *= duck; music /= np.abs(music).max() / 0.42
 mix = music + voice; f = int(0.4 * SR); mix[:, -f:] *= np.linspace(1, 0, f)

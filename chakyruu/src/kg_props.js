@@ -164,7 +164,7 @@ function inviteScreen(ctx, w, h, t, guest = 'Айпери') {
   // таймер
   ctx.fillStyle = '#9a4a68'; ctx.font = `900 ${w * 0.07}px Montserrat`; ctx.fillText('Тойго чейин', w / 2, 1450);
   const sec = 59 - Math.floor((t * 40) % 60);
-  [['30', 'күн'], ['12', 'саат'], ['41', 'мүнөт'], [String(sec).padStart(2, '0'), 'сек']].forEach(([v, l], i) => {
+  [['03', 'күн'], ['12', 'саат'], ['41', 'мүнөт'], [String(sec).padStart(2, '0'), 'сек']].forEach(([v, l], i) => {
     const cx = w * 0.17 + i * w * 0.22; ellipse(ctx, cx, 1530, 54, 54, '#ffffff'); ctx.strokeStyle = '#ead0cc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, 1530, 54, 0, 7); ctx.stroke();
     ctx.fillStyle = '#7a5a5a'; ctx.font = `900 ${w * 0.055}px Montserrat`; ctx.fillText(v, cx, 1542); ctx.font = `800 ${w * 0.03}px Montserrat`; ctx.fillText(l, cx, 1610);
   });

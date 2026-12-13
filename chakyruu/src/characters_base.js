@@ -18,7 +18,7 @@ function drawEar(ctx, o, s) {
 function drawEye(ctx, o, s) {
   const e = o.eye, wide = o.wide || 0;
   const cx = s * e.x, cy = e.y;
-  const ew = e.w * (1 + wide * 0.12) * (1 + s * (o.turn || 0) * 0.16), eh = e.h * (1 + wide * 0.55);
+  const ew = e.w * (1 + wide * 0.12), eh = e.h * (1 + wide * 0.55);
   const open = clamp(o.eyeOpen ?? 1);
   const shape = () => {
     ctx.beginPath();
@@ -37,7 +37,6 @@ function drawEye(ctx, o, s) {
   ctx.fillStyle = rg(ctx, ix, iy - ir * 0.3, ir * 0.1, ir, [[0, e.iris2 || e.iris], [0.75, e.iris], [1, '#1a100a']]);
   ellipse(ctx, ix, iy, ir, ir);
   const pr = ir * (e.pupil ?? 0.46) * (1 - wide * 0.5);
-  ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.5; for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; ctx.beginPath(); ctx.moveTo(ix + Math.cos(a) * ir * 0.5, iy + Math.sin(a) * ir * 0.5); ctx.lineTo(ix + Math.cos(a) * ir * 0.9, iy + Math.sin(a) * ir * 0.9); ctx.stroke(); }
   ellipse(ctx, ix, iy, pr, pr, '#0c0705');
   ellipse(ctx, ix - ir * 0.32, iy - ir * 0.38, ir * 0.26, ir * 0.24, 'rgba(255,255,255,0.95)');
   ellipse(ctx, ix + ir * 0.35, iy + ir * 0.3, ir * 0.11, ir * 0.11, 'rgba(255,255,255,0.7)');
@@ -128,8 +127,7 @@ function drawMouth(ctx, o) {
     ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(90,40,30,0.4)';
     if (smile > 0.3) { [-1, 1].forEach((s) => { ctx.beginPath(); ctx.arc(s * (w + 4), cy - 4, 8, s > 0 ? -0.2 : Math.PI - 1.1, s > 0 ? 1.1 : Math.PI + 0.2); ctx.stroke(); }); }
     // нижняя губа
-    ctx.fillStyle = o.lipColor || 'rgba(160,70,60,0.25)'; ellipse(ctx, 0, y + 9 + smile * 6, w * (o.lipColor ? 0.62 : 0.45), o.lipColor ? 8 : 6);
-    if (o.lipColor) { ctx.fillStyle = 'rgba(255,230,230,0.4)'; ellipse(ctx, -w * 0.15, y + 6 + smile * 6, w * 0.2, 2.5); ctx.strokeStyle = o.lipColor; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-w * 0.8, cy - 1); ctx.quadraticCurveTo(-w * 0.3, y - 8, 0, y - 3); ctx.quadraticCurveTo(w * 0.3, y - 8, w * 0.8, cy - 1); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(160,70,60,0.25)'; ellipse(ctx, 0, y + 10 + smile * 6, w * 0.45, 6);
   } else {
     const top = y - open * 0.12 + smile * 2, bot = y + open + smile * 8;
     const path = () => {
@@ -152,9 +150,7 @@ function drawMouth(ctx, o) {
 function drawHead(ctx, o) {
   ctx.save();
   if (o.hairBack) o.hairBack(ctx, o);
-  const tn = o.turn || 0;
-  ctx.save(); ctx.translate(-tn * o.fw * 0.16, 0);
-  if (tn < 0.55) drawEar(ctx, o, 1); if (tn > -0.55) drawEar(ctx, o, -1); ctx.restore();
+  drawEar(ctx, o, -1); drawEar(ctx, o, 1);
   // лицо
   const pts = facePts(o);
   ctx.save(); ctx.beginPath(); blobPath(ctx, pts); ctx.clip();
@@ -194,17 +190,13 @@ function drawHead(ctx, o) {
   // контур лица
   ctx.strokeStyle = 'rgba(110,55,40,0.45)'; ctx.lineWidth = 2.5; ctx.beginPath(); blobPath(ctx, pts); ctx.stroke();
 
-  ctx.save(); ctx.translate(tn * o.fw * 0.24, 0);
-  ctx.save(); ctx.translate(tn * o.fw * 0.08, 0); drawNose(ctx, o); ctx.restore();
+  drawNose(ctx, o);
   drawMouth(ctx, o);
   if (o.glasses === 'sun') drawSunglasses(ctx, o);
   else { drawEye(ctx, o, -1); drawEye(ctx, o, 1); }
   drawBrow(ctx, o, -1); drawBrow(ctx, o, 1);
   if (o.glasses === 'round') drawRoundGlasses(ctx, o);
-  ctx.restore();
-  // тень на дальней стороне лица при повороте
-  if (Math.abs(tn) > 0.05) { ctx.save(); ctx.beginPath(); blobPath(ctx, pts); ctx.clip(); const sx = -Math.sign(tn) * o.fw; ctx.fillStyle = lg(ctx, sx, 0, sx + Math.sign(tn) * o.fw * 0.8, 0, [[0, `rgba(80,35,25,${0.35 * Math.abs(tn)})`], [1, 'rgba(80,35,25,0)']]); ctx.fillRect(-300, -300, 600, 600); ctx.restore(); }
-  if (o.hairFront) { ctx.save(); ctx.translate(tn * o.fw * 0.05, 0); o.hairFront(ctx, o); ctx.restore(); }
+  if (o.hairFront) o.hairFront(ctx, o);
   if (o.sweat) { ctx.fillStyle = 'rgba(200,235,255,0.8)'; blob(ctx, [[o.fw * 0.7, -70], [o.fw * 0.78, -48], [o.fw * 0.7, -40], [o.fw * 0.62, -48]], 'rgba(210,240,255,0.85)'); }
   ctx.restore();
 }

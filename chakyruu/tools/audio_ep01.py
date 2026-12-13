@@ -3,7 +3,7 @@
 import json, os, wave
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EP = "ep01"; SR = 44100; DUR = 67.5; N = int(SR * DUR)
+EP = "ep01"; SR = 44100; DUR = 62.0; N = int(SR * DUR)
 rnd = np.random.default_rng(3)
 L = np.zeros(N); R = np.zeros(N)
 def add(sig, st, g=1.0, pan=0.0):
@@ -34,71 +34,52 @@ def kick(): t = T(0.3); return np.sin(2 * np.pi * (45 + 100 * np.exp(-30 * t)) *
 def hat(): n = int(0.05 * SR); return rnd.normal(0, 1, n) * np.exp(-np.arange(n) / SR * 90)
 def noise(d, k=0.2): return lp(rnd.normal(0, 1, int(d * SR)), k)
 
-# ================= v2 таймлайн (67.5 с) =================
-def boom(d=1.6, f0=38): t = T(d); return lp(np.sin(2 * np.pi * (f0 + 60 * np.exp(-6 * t)) * t) * np.exp(-2.2 * t) + 0.4 * rnd.normal(0, 1, len(t)) * np.exp(-9 * t), 0.2)
-def whoosh(d=0.6, up=True): t = T(d); e = (t / d) ** 2 if up else (1 - t / d) ** 2; return lp(rnd.normal(0, 1, len(t)), 0.12) * e
-def ping(f=1320, d=0.5): t = T(d); return (np.sin(2 * np.pi * f * t) + 0.6 * np.sin(2 * np.pi * f * 1.5 * t)) * np.exp(-7 * t)
-def buzz(d=0.45): t = T(d); return np.sign(np.sin(2 * np.pi * 150 * t)) * (np.sin(2 * np.pi * 16 * t) > 0) * env(len(t), 0.01, 0.05)
-def click(f=1800): t = T(0.04); return np.sin(2 * np.pi * f * t) * np.exp(-90 * t) + rnd.normal(0, 0.3, len(t)) * np.exp(-120 * t)
-def heart(st, en, bpm=74, g=0.5):
-    b = 60 / bpm; k = st
-    while k < en: add(kick(), k, g); add(kick(), k + 0.22, g * 0.6); k += b
-# --- 0–6.5 зал тоя: тёплый пэд, комуз, гул гостей ---
-add(pad([hz(62), hz(66), hz(69)], 3.0, 0.4), 0, 0.12)
-add(noise(6.5, 0.03) * env(int(6.5 * SR), 0.5, 1.0), 0, 0.35)  # гул зала
-for i, m in enumerate([74, 76, 78, 81, 78, 76]): add(pluck(hz(m), 1.0), 0.2 + i * 0.36, 0.2, 0.2)
-add(buzz(), 1.2, 0.08); add(ping(), 1.3, 0.16)
-add(pad([hz(50), hz(53)], 4.8, 0.8), 1.7, 0.14)  # тревожный бас
-heart(1.9, 6.2)
-# --- 6.5 титр ---
-add(whoosh(0.5), 6.0, 0.35); add(boom(2.0), 6.5, 0.9)
-for k in range(9): add(click(2400), 7.2 + k * 0.067, 0.2)
-# --- 8.6–26.8 офис: бодрый грув ---
-add(kick()[:int(0.25 * SR)] * 2 + noise(0.25, 0.3) * np.exp(-12 * T(0.25)), 8.6, 0.55)  # дверь
+# --- 0–9.4 романтика: пэд + комуз ---
+add(pad([hz(62), hz(66), hz(69)], 5.2), 0, 0.12); add(pad([hz(59), hz(62), hz(66)], 4.6), 4.8, 0.12)
+mel = [74, 76, 78, 81, 78, 76, 74, 76, 78, 76, 74, 71]
+for i, m in enumerate(mel): add(pluck(hz(m), 1.2), 0.4 + i * 0.72, 0.22, 0.2)
+for k in range(8): add(np.sin(2 * np.pi * hz(86 + (k % 4) * 2) * T(1.5)) * np.exp(-3 * T(1.5)), 5.2 + k * 0.12, 0.05, (k % 2) - 0.5)  # блёстки на «Ооба!»
+# --- 9.4–19 комедия: прыгающий бас ---
+bpm = 128; b = 60 / bpm
+for i in range(int((19.0 - 9.4) / b)):
+    st = 9.4 + i * b
+    add(pluck(hz([50, 57, 53, 55][(i // 4) % 4] + (12 if i % 2 else 0)), 0.4), st, 0.28)
+    if i % 2 == 0: add(kick(), st, 0.35)
+    add(hat(), st + b / 2, 0.06, 0.3)
+t = T(0.7); brass = sum(np.sign(np.sin(2 * np.pi * hz(m) * t)) for m in (62, 66, 69, 74)) / 4
+add(lp(brass, 0.2) * env(len(t), 0.01, 0.4), 11.2, 0.35)  # «600!»
+t = T(0.5); add(np.sin(2 * np.pi * (300 + 900 * t) * t) * env(len(t), 0.01, 0.1), 13.7, 0.12)  # «боинг» удивления
+# --- 19–33.6 ошибка в приглашении ---
+add(pad([hz(57), hz(60), hz(64)], 14.6, 1.0), 19.0, 0.08)
+for k in range(int(19.2 * 2), int(29.4 * 2)): add(hat() * 0.6, k / 2, 0.12, 0.5)  # тиканье
+t = T(1.2); add((np.sin(2 * np.pi * hz(45) * t) + 0.5 * np.sin(2 * np.pi * hz(46) * t)) * np.exp(-1.5 * t), 22.0, 0.5)  # саспенс-удар
+t = T(1.0); add(np.sin(2 * np.pi * 1760 * t) * np.exp(-6 * t), 23.2, 0.12)  # обводка маркером «дзынь»
+for i in range(16): add(noise(0.18, 0.5) * env(int(0.18 * SR), 0.01, 0.1), 29.5 + 0.3 + i * 0.18, 0.18, 0.3)  # шелест бумаги
+for k, m in enumerate([55, 54, 53, 52]):  # грустный тромбон
+    d = 0.45 if k < 3 else 1.1; t = T(d); f = hz(m) * (1 + 0.01 * np.sin(2 * np.pi * 6 * t) * (k == 3))
+    add(lp(np.sign(np.sin(2 * np.pi * f * t)), 0.08) * env(len(t), 0.03, 0.1), 32.0 + k * 0.42, 0.25)
+# --- 33.6–46.6 друг-спаситель: бодрый комуз + бит ---
+add(kick()[:int(0.25 * SR)] * 2 + noise(0.25, 0.3) * np.exp(-12 * T(0.25)), 33.6, 0.5)  # хлопок двери
 bpm = 120; b = 60 / bpm; riff = [69, 72, 74, 76, 74, 72, 69, 67, 69, 72, 76, 79, 76, 74, 72, 74]
-for i in range(int((26.7 - 9.0) / (b / 2))):
-    st = 9.0 + i * b / 2
-    add(pluck(hz(riff[i % 16]), 0.5), st, 0.11, -0.2)
-    if i % 2 == 0: add(kick(), st, 0.28 if i % 4 == 0 else 0.14)
-    if i % 4 == 2: add(noise(0.12, 0.6) * np.exp(-25 * T(0.12)), st, 0.16)
-    add(hat(), st, 0.04, 0.3)
+for i in range(int((46.4 - 34.0) / (b / 2))):
+    st = 34.0 + i * b / 2
+    add(pluck(hz(riff[i % 16]), 0.5, 0.5), st, 0.14, -0.2)
+    if i % 2 == 0: add(kick(), st, 0.3 if i % 4 == 0 else 0.15)
+    if i % 4 == 2: add(noise(0.12, 0.6) * np.exp(-25 * T(0.12)), st, 0.18)
     add(pluck(hz([45, 45, 43, 41][(i // 8) % 4]), 0.5), st, 0.12 if i % 4 == 0 else 0)
-for k in range(12): add(click(1500 + (k % 3) * 200), 18.5 + k * 0.067, 0.14)  # печать имени
-add(click(900), 19.45, 0.35); add(ping(1568, 0.6), 19.6, 0.14)  # «Чакыруу түзүү» + тост
-for st in (20.15, 21.9, 22.55, 23.55): add(whoosh(0.3, False), st, 0.12)  # свайпы
-add(click(900), 22.9, 0.3); add(click(900), 24.1, 0.3); add(ping(1760, 0.6), 24.15, 0.14)
-for k in range(16): add(click(2600), 25.0 + k * 0.07 * (1 + k * 0.05), 0.12)  # скролл списка
-add(boom(1.0, 55), 26.1, 0.45); add(lp(rnd.normal(0, 1, int(0.4 * SR)), 0.4) * np.exp(-6 * T(0.4)), 26.15, 0.1)  # стоп + маркер
-# --- 26.8–35.8 холод: стинг, дрон, часы ---
-add(boom(2.2, 34), 26.8, 0.8); add(whoosh(0.4, False), 26.8, 0.3)
-add(pad([hz(38), hz(45), hz(50)], 7.0, 1.2), 26.9, 0.2)
-for k in range(int(27.0 * 2), int(33.4 * 2)): add(click(3000) * 0.7, k / 2, 0.13, 0.5)
-add(whoosh(1.2), 33.5, 0.3)
-for k in range(18): add(ping(1800 + (k % 5) * 220, 0.25), 33.7 + k * 0.08, 0.05, (k % 3) - 1)
-add(ping(1046, 1.0), 35.3, 0.18)
-add(pad([hz(57), hz(60), hz(64)], 2.6, 0.6), 35.8, 0.12)
-# --- 38.2–49.6 ночь ---
-add(pad([hz(36), hz(43)], 11.4, 1.5), 38.2, 0.2)
-for k in range(int(38.3 * 1), int(42.3 * 1)): add(click(4200) * 0.6, k + 0.5, 0.08)
-add(buzz(), 39.0, 0.12); add(buzz(), 39.6, 0.1); add(ping(1320, 0.6), 40.05, 0.2)
-add(whoosh(0.35), 41.15, 0.15)
-heart(42.4, 47.8, 84, 0.55)
-t = T(1.1); add(np.sin(2 * np.pi * (180 + 70 * np.sin(2 * np.pi * 3 * t) + 40 * t) * t) * env(len(t), 0.1, 0.3) * 0.5, 44.3, 0.18)  # скрип двери
-add(boom(1.8, 32), 47.9, 0.95); add(ping(2400, 1.4) * 0.6, 47.9, 0.1)
-# --- 49.6–55.2 ночной офис: нарастание, лог, глитч ---
-t = T(5.4); add(np.sin(2 * np.pi * (40 + 30 * t / 5.4) * t) * (t / 5.4) ** 2, 49.6, 0.45)
-heart(50.0, 54.4, 96, 0.35)
-add(click(1500), 53.7, 0.3)
-g = rnd.normal(0, 1, int(0.45 * SR)) * (np.sin(2 * np.pi * 37 * T(0.45)) > 0); add(g, 54.55, 0.22)
-add(boom(1.0, 40), 55.0, 0.8)
-for k, st in enumerate([55.3, 55.75, 56.2]):
-    t = T(1.4 if k == 2 else 0.4); s2 = (np.sin(2 * np.pi * hz(36 - k) * t) + 0.6 * np.sign(np.sin(2 * np.pi * hz(48 - k) * t))) * np.exp(-2.5 * t)
-    add(lp(s2, 0.15), st, 0.5)
-# --- 57.7–67.5 тёплый аутро ---
-add(pad([hz(62), hz(66), hz(69), hz(74)], 9.8, 0.8), 57.7, 0.11)
-for i, m in enumerate([74, 78, 81, 78, 76, 74, 78, 86, 81, 78, 76, 74, 76, 78]): add(pluck(hz(m), 1.0), 57.8 + i * 0.66, 0.17, 0.2)
-for i in range(int((67.0 - 57.8) / 0.5)): add(kick(), 57.8 + i * 0.5, 0.12 if i % 2 == 0 else 0); add(hat(), 57.8 + i * 0.5 + 0.25, 0.035)
-add(ping(1568, 0.8), 60.4, 0.12)  # плашка WhatsApp
+for k, st in enumerate([39.4, 40.4, 41.2, 42.0]): add(np.sin(2 * np.pi * (900 + 300 * k) * T(0.08)) * np.exp(-40 * T(0.08)), st, 0.25)  # клики UI
+add(noise(0.4, 0.7) * np.exp(-8 * T(0.4)), 43.0, 0.25)  # конфетти
+# --- 46.6–56.9 ночь и драма ---
+add(pad([hz(38), hz(45)], 10.3, 1.5), 46.6, 0.18)
+t = T(0.5); add(np.sign(np.sin(2 * np.pi * 160 * t)) * (np.sin(2 * np.pi * 18 * t) > 0) * env(len(t), 0.01, 0.05), 47.1, 0.06)  # вибро
+add(np.sin(2 * np.pi * 1320 * T(0.4)) * np.exp(-8 * T(0.4)) + np.sin(2 * np.pi * 1760 * T(0.4)) * np.exp(-8 * T(0.4)), 47.25, 0.15)  # пинг
+t = T(3.4); add(np.sin(2 * np.pi * (40 + 25 * t / 3.4) * t) * (t / 3.4) ** 2, 50.8, 0.4)  # нарастание
+for k, st in enumerate([54.4, 54.85, 55.3]):  # «дун-дун-дун»
+    t = T(1.4 if k == 2 else 0.4); s = (np.sin(2 * np.pi * hz(36 - k) * t) + 0.6 * np.sign(np.sin(2 * np.pi * hz(48 - k) * t))) * np.exp(-2.5 * t)
+    add(lp(s, 0.15), st, 0.55)
+# --- 56.9–62 тёплый аутро ---
+add(pad([hz(62), hz(66), hz(69), hz(74)], 5.1, 0.6), 56.9, 0.11)
+for i, m in enumerate([74, 78, 81, 78, 76, 74, 78, 86]): add(pluck(hz(m), 1.0), 57.0 + i * 0.6, 0.18, 0.2)
 
 music = np.stack([L, R]); voice = np.zeros(N)
 for l in json.load(open(os.path.join(ROOT, "build", EP, "lines.json"))):

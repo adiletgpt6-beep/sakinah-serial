@@ -726,3 +726,59 @@ function drawHead(ctx, o) {
   ctx.restore();
 }
 
+
+// ===== 11–15-бөлүмдөр үчүн =====
+// оорукана: ак-жашыл дубал, терезе, жарык
+function hospitalBg(x, t) {
+  x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#eaf2f0'], [0.62, '#dbe8e4'], [1, '#b8c8c4']]); x.fillRect(0, 0, W, H);
+  x.fillStyle = '#c4dcd6'; x.fillRect(0, 980, W, 300); x.fillStyle = '#9fbfb8'; x.fillRect(0, 976, W, 8);
+  x.fillStyle = lg(x, 0, 260, 0, 760, [[0, '#9fcff0'], [1, '#d8eef8']]); x.fillRect(620, 260, 360, 500);
+  x.strokeStyle = '#ffffff'; x.lineWidth = 18; x.strokeRect(620, 260, 360, 500); x.beginPath(); x.moveTo(800, 260); x.lineTo(800, 760); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(560, 240, 40, 560); x.fillRect(1000, 240, 40, 560);
+  // кызыл крест белгиси
+  x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(120, 300, 220, 220, 30); x.fill(); x.fillStyle = '#e04a5a'; x.fillRect(195, 330, 70, 160); x.fillRect(150, 375, 160, 70);
+  // монитор
+  x.fillStyle = '#2a3a44'; x.beginPath(); x.roundRect(110, 640, 240, 170, 16); x.fill(); x.strokeStyle = '#3ae08a'; x.lineWidth = 5; x.beginPath();
+  for (let i = 0; i <= 40; i++) { const px = 130 + i * 5, ph = (i + Math.floor(t * 20)) % 20; x.lineTo(px, 730 - (ph === 10 ? 50 : ph === 11 ? -30 : 0)); } x.stroke();
+  x.fillStyle = '#6a7a80'; x.fillRect(222, 810, 16, 440);
+  x.fillStyle = lg(x, 0, 1280, 0, H, [[0, '#c8d4d2'], [1, '#a8b6b4']]); x.fillRect(0, 1280, W, H - 1280);
+}
+// ооруканадагы керебет: who — каарман (жатат)
+function patientInBed(ctx, t, who, x, y, s, ex = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#8a9aa2'; ctx.fillRect(-420, -260, 26, 420); ctx.fillRect(394, -260, 26, 420); ctx.fillRect(-420, -260, 840, 22); ctx.fillRect(-420, -150, 840, 14);
+  ellipse(ctx, 0, -120, 280, 100, '#ffffff');
+  ctx.restore();
+  person(ctx, who, x, y - 40 * s, 0.95 * s, t, ex, { rot: 0.03 });
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.roundRect(-450, 260, 900, 600, 60); ctx.clip();
+  ctx.fillStyle = lg(ctx, 0, 260, 0, 860, [[0, '#f4f8fa'], [1, '#c8d8e0']]); ctx.fillRect(-450, 260, 900, 600);
+  ctx.strokeStyle = 'rgba(90,140,170,0.35)'; ctx.lineWidth = 6; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-450, 330 + i * 70); ctx.lineTo(450, 330 + i * 70); ctx.stroke(); }
+  ctx.restore();
+}
+// аксакалдардын катары (калпакчан силуэттер), k — көрүнүү
+function elders(ctx, y, k = 1, n = 7, s = 1, col = '#3a3040') {
+  if (k <= 0) return; ctx.save(); ctx.globalAlpha = k; const r = rng(21);
+  for (let i = 0; i < n; i++) {
+    const x = 70 + i * (940 / (n - 1)), h = 1 + (r() - 0.5) * 0.12;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * h, s * h);
+    ctx.fillStyle = ['#5a4a3a', '#3a4a5a', '#4a3a3a', '#3a3a2a'][i % 4]; ctx.beginPath(); ctx.roundRect(-95, 70, 190, 420, [90, 90, 0, 0]); ctx.fill();
+    ellipse(ctx, 0, 20, 58, 66, '#e2b48a'); ellipse(ctx, 0, 66, 34, 26, '#f2f0ea');
+    ctx.fillStyle = '#f6f2e6'; ctx.beginPath(); ctx.moveTo(-62, -18); ctx.quadraticCurveTo(0, -150, 62, -18); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-50, -40); ctx.quadraticCurveTo(0, -120, 50, -40); ctx.stroke();
+    ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-64, -24, 128, 12);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// телефондогу билдирүү (Стамбулдан кат) — сүрөттөлгөн экран
+function msgScreen(c, w, hh, k) {
+  c.fillStyle = '#f2f3f7'; c.fillRect(0, 0, w, hh);
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, 150); c.fillStyle = '#1a1a2a'; c.font = '700 40px Montserrat'; c.textAlign = 'left'; c.fillText('Istanbul Office', 40, 100);
+  ellipse(c, w - 70, 80, 36, 36, '#d84a5a');
+  const a = clamp(k * 2); c.save(); c.globalAlpha = a; c.translate(0, (1 - easeOut(clamp(k * 2))) * 40);
+  c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(24, 220, w - 60, 300, 28); c.fill();
+  c.fillStyle = '#1a1a2a'; let fs = 34; c.font = `600 ${fs}px Montserrat`; while (c.measureText('Ильяс, дүйшөмбүгө чейин').width > w - 120) { fs -= 1; c.font = `600 ${fs}px Montserrat`; }
+  ['Ильяс, дүйшөмбүгө чейин', 'кайтпасаң, келишим', 'жокко чыгат.'].forEach((s, i) => c.fillText(s, 50, 300 + i * fs * 1.6));
+  c.fillStyle = '#8a8a9a'; c.font = '500 28px Montserrat'; c.fillText('21:47', 60, 490);
+  c.restore();
+}

@@ -170,7 +170,7 @@ function sStudio(ctx, t, lt) {
 function chunks(l) {
   // делим длинную реплику на предложения, время — пропорционально длине
   const parts = l.ky.match(/[^.!?:—]+[.!?:—…]*\s*/g).map((s) => s.trim()).filter(Boolean);
-  const ru = l.ru.match(/[^.!?:—]+[.!?:—…]*\s*/g).map((s) => s.trim()).filter(Boolean);
+  const ru = (l.ru || "").match(/[^.!?:—]+[.!?:—…]*\s*/g)?.map((s) => s.trim()).filter(Boolean) || [];
   if (parts.length < 2 || l.ky.length < 45) return [{ a: 0, b: 1, ky: l.ky, ru: l.ru }];
   const tot = parts.reduce((s, p) => s + p.length, 0); let acc = 0;
   return parts.map((p, i) => { const a = acc / tot; acc += p.length; return { a, b: acc / tot, ky: p, ru: parts.length === ru.length ? ru[i] : (i === 0 ? l.ru : '') }; });
@@ -181,7 +181,7 @@ function subs(ctx, t, yAt = () => 1560) {
   const k = (t - l.start) / l.dur;
   const c = chunks(l).find((c) => k < c.b) || chunks(l).slice(-1)[0];
   const a = clamp((t - l.start + 0.05) / 0.12) * (1 - range(t, l.start + l.dur + 0.4, l.start + l.dur + 0.55));
-  const col = { azamat: '#ffffff', aidana: '#ffd6e2', apa: '#ffe14a', dos: '#9ff0c8', manager: '#bcd4ff' }[l.speaker] || '#fff';
+  const col = { azamat: '#ffffff', aidana: '#ffd6e2', apa: '#ffe14a', dos: '#9ff0c8', manager: '#bcd4ff', uncle: '#ffc89a' }[l.speaker] || '#fff';
   const y = yAt(t);
   subtitle(ctx, c.ky, y, col, 56, a);
   if (SHOW_RU && c.ru) subtitle(ctx, c.ru, y + (c.ky.length > 30 ? 120 : 76), 'rgba(255,255,255,0.8)', 34, a * 0.9);

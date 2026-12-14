@@ -629,6 +629,43 @@ function rsvpScreen(c, w, hh, rows, k = 1) {
   });
 }
 
+// ---------- НАСТОЯЩАЯ админка sakinah.day (скриншот adm_night_v1) с подстановкой имён ----------
+// o: {cy, z, c1:{name, st:'yes'|'no', wish}, c2:{name, st}, cnt:[ок, жалпы, баш тартты], tabs:[баары, келишет, келишпейт], hl:[card, k]}
+function admScreen(c, w, hh, o = {}) {
+  const m = shotAt(c, w, hh, 'adm', 400, o.cy ?? 900, o.z ?? 1.0); if (!m) return null;
+  c.save(); c.beginPath(); c.roundRect(0, 0, w, hh, 40); c.clip(); c.translate(m.x, m.y); c.scale(m.s, m.s);
+  const SF = 'Arial, "Helvetica Neue", "Liberation Sans", sans-serif';
+  const box = (x0, y0, x1, y1, col) => { c.fillStyle = col; c.fillRect(x0, y0, x1 - x0, y1 - y0); };
+  const txt = (s, x, y, font, col, al = 'left') => { c.fillStyle = col; c.font = font; c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); };
+  if (o.cnt) {
+    [[128, 168, 147, '#1c7348'], [376, 426, 400, '#1c7348'], [626, 676, 651, '#a13849']].forEach(([a, b, cx, col], i) => {
+      box(a, 392, b, 448, '#ffffff'); txt(String(o.cnt[i]), cx, 441, `700 58px ${SF}`, col, 'center'); });
+  }
+  if (o.tabs) {
+    box(196, 908, 222, 942, '#ffffff'); txt(String(o.tabs[0]), 209, 934, `700 26px ${SF}`, '#3a5aa8', 'center');
+    box(456, 908, 480, 942, '#eeede8'); txt(String(o.tabs[1]), 467, 933, `500 26px ${SF}`, '#5a5a5a', 'center');
+    box(716, 908, 742, 942, '#eeede8'); txt(String(o.tabs[2]), 727, 933, `500 26px ${SF}`, '#5a5a5a', 'center');
+  }
+  const card = (cd, y0, nameY, stY, iconY, stripe) => {
+    if (!cd) return;
+    if (cd.name) { box(160, nameY - 36, 470, nameY + 12, '#ffffff'); let fs = 34; c.font = `700 ${fs}px ${SF}`; while (c.measureText(cd.name).width > 300) { fs -= 1; c.font = `700 ${fs}px ${SF}`; } txt(cd.name, 167, nameY, `700 ${fs}px ${SF}`, '#23283b'); }
+    if (cd.st) {
+      const ok = cd.st === 'yes', col = ok ? '#2e8b5f' : '#b03c52';
+      box(500, stY - 30, 662, stY + 10, '#ffffff'); txt(ok ? 'Келет' : 'Келбейт', 650, stY, `700 28px ${SF}`, col, 'right');
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(106, iconY, 42, 0, 7); c.fill();
+      c.fillStyle = ok ? '#e1f2e8' : '#fce9eb'; c.beginPath(); c.arc(106, iconY, 34, 0, 7); c.fill();
+      c.strokeStyle = col; c.lineWidth = 4.5; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+      if (ok) { c.moveTo(94, iconY + 1); c.lineTo(103, iconY + 10); c.lineTo(119, iconY - 9); } else { c.moveTo(96, iconY - 10); c.lineTo(116, iconY + 10); c.moveTo(116, iconY - 10); c.lineTo(96, iconY + 10); }
+      c.stroke(); box(32, stripe[0], 41, stripe[1], ok ? '#2e8b5f' : '#c35970');
+    }
+    if (cd.wish) { box(186, 1278, 716, 1326, '#f7f6f2'); let fs = 30; c.font = `400 ${fs}px ${SF}`; while (c.measureText(cd.wish).width > 500) { fs -= 1; c.font = `400 ${fs}px ${SF}`; } txt(cd.wish, 191, 1313, `400 ${fs}px ${SF}`, '#2b2f3a'); }
+  };
+  card(o.c1, 994, 1060, 1053, 1063, [1010, 1360]);
+  card(o.c2, 1396, 1460, 1453, 1464, [1410, 1640]);
+  if (o.hide2 > 0) { c.save(); c.globalAlpha = clamp(o.hide2); box(20, 1386, 780, 1512, '#f3f2ee'); c.restore(); }
+  if (o.hl) { const [ci, k] = o.hl; if (k > 0 && k < 1) { const y0 = ci === 1 ? 994 : 1396, a = Math.sin(k * Math.PI); c.strokeStyle = `rgba(255,122,168,${a})`; c.lineWidth = 8; c.beginPath(); c.roundRect(28, y0, 744, ci === 1 ? 384 : 300, 28); c.stroke(); } }
+  c.restore(); return m;
+}
 // drawHead с мягкой светотенью лица (o.softFace) — переопределение только для «Убада»
 function drawHead(ctx, o) {
   ctx.save();

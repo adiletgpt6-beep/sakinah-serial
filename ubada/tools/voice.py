@@ -12,7 +12,7 @@ for l in lines:
     src = os.path.join(ROOT, "assets", "voice", EP, l["id"] + ".mp3")
     fin = os.path.join(out, l["id"] + ".wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af",
-                    "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,afade=t=in:d=0.02",
+                    "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,afade=t=in:d=0.02" + (",highpass=f=75,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=1.5" if EP >= "ep07" else ""),
                     "-ac", "1", "-ar", str(SR), fin], check=True)
     with wave.open(fin) as w:
         x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768

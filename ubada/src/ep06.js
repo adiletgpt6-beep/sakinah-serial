@@ -51,18 +51,9 @@ function friendsShot(ctx, t, lt, o = {}) {
   ctx.restore();
 }
 function venueScreen(c, w, hh, k) {
-  const m = shotAt(c, w, hh, 'tpl_venue', 400, 330, 1.25); if (!m) return null;
-  const [bx, by] = m.p(400, 440); tapFx(c, bx, by, range(k, 0.6, 1.0));
-  const mk = easeOut(range(k, 1.0, 1.5)); if (mk <= 0) return m;
-  // картанын терезеси (баскычты басканда ачылат)
-  c.save(); c.globalAlpha = mk; const y0 = hh * 0.42 + (1 - mk) * 80;
-  c.fillStyle = '#e8ecdf'; c.beginPath(); c.roundRect(30, y0, w - 60, hh * 0.5, 30); c.fill(); c.save(); c.clip();
-  c.strokeStyle = '#ffffff'; c.lineWidth = 26; [[0, y0 + 120, w, y0 + 200], [120, y0, 260, y0 + 600], [w, y0 + 60, 200, y0 + 520]].forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); });
-  c.fillStyle = '#bfe0b0'; c.fillRect(w - 200, y0 + 260, 150, 120); c.fillStyle = '#a8cce8'; c.fillRect(40, y0 + 330, 140, 90);
-  const px = w * 0.55, py = y0 + 230 - Math.abs(Math.sin(k * 6)) * 14;
-  c.fillStyle = '#e8323c'; c.beginPath(); c.arc(px, py, 34, Math.PI, 0); c.lineTo(px, py + 70); c.closePath(); c.fill(); ellipse(c, px, py, 13, 13, '#fff');
-  c.fillStyle = '#2a1a24'; c.font = '800 30px Montserrat'; c.textAlign = 'center'; c.fillText('«Ак Сарай»', px, py + 112);
-  c.restore(); c.restore();
+  // настоящий экран «Той өтүүчү жер» + басуу «Картадан көрүү»
+  const m = shotAt(c, w, hh, 'tpl_venue', 400, 330, lerp(1.2, 1.3, clamp(k / 2.6))); if (!m) return null;
+  const [bx, by] = m.p(400, 440); tapFx(c, bx, by, range(k, 0.8, 1.4)); tapFx(c, bx, by, range(k, 1.6, 2.2));
   return m;
 }
 function sDos(ctx, t, lt) {
@@ -71,7 +62,7 @@ function sDos(ctx, t, lt) {
   if (t < 36.7) { const k = t - 30.6; threeInvites(ctx, t, k, ['Кадыр агай', 'Токтосун агай', 'Бакыт агай'], { bg: dayRoom }); tagAt(ctx, k, 2.2, 6.1, 'Үч жеке шилтеме', 300, '#7a5ae8'); return; }
   if (t < 39.3) { const k = t - 36.7; phoneCloseup(ctx, t, k, (c, w, hh) => venueScreen(c, w, hh, k), charDos(), SHIRTC); tagAt(ctx, k, 0.2, 2.6, 'Дарек — картада', 200, '#2a9a6a'); return; }
   if (t < 41.6) { const k = t - 39.3; phoneCloseup(ctx, t, k, (c, w, hh) => countdownScreen(c, w, hh, k, 1.55, [12, 5, 40]), charDos(), SHIRTC); tagAt(ctx, k, 0.2, 2.3, 'Тойго чейин — таймер', 200, '#f28a3a'); return; }
-  if (t < 44.0) { const k = t - 41.6; phoneCloseup(ctx, t, k, (c, w, hh) => rsvpScreen(c, w, hh, [['Кадыр агай', 'yes'], ['Токтосун агай', 'no'], ['Бакыт агай', 'no']], range(k, 0.1, 1.2)), charDos(), SHIRTC); tagAt(ctx, k, 0.2, 2.4, 'Ким келет — админкада', 200, '#ff7aa8'); return; }
+  if (t < 44.0) { const k = t - 41.6; phoneCloseup(ctx, t, k, (c, w, hh) => admScreen(c, w, hh, { cy: lerp(700, 1000, easeInOut(range(k, 0.3, 2.2))), z: 1.05 }), charDos(), SHIRTC); tagAt(ctx, k, 0.2, 2.4, 'Ким келет — админкада', 200, '#ff7aa8'); return; }
   friendsShot(ctx, t, lt, { il: { worry: 0.2, smile: 0.1, browRaise: 0.1, anger: 0.1, look: [0.7, 0.1] }, dos: { smile: 0.4, look: [-0.7, 0] } });
 }
 // ---------- Кадыр жана Токтосун чакырууну окушат ----------
@@ -91,8 +82,11 @@ function sRead(ctx, t, lt) {
 }
 function sAdmin(ctx, t, lt) {
   // 58.6 .. 65.4 ; f10 59.0 Дос: админка
-  phoneCloseup(ctx, t, lt, (c, w, hh) => rsvpScreen(c, w, hh, [['Кадыр агай', t > 59.6 ? 'yes' : 'no'], ['Токтосун агай', t > 61.2 ? 'yes' : 'no'], ['Бакыт агай', 'no']], range(lt, 0.1, 1.3)), charDos(), SHIRTC);
-  tagAt(ctx, lt, 0.3, 6.8, 'Жооптор — админкада', 200, '#2a9a6a');
+  const two = t > 61.2;
+  phoneCloseup(ctx, t, lt, (c, w, hh) => admScreen(c, w, hh, { cy: lerp(820, 1080, easeInOut(range(lt, 0.2, 3.0))), z: 1.12,
+    c1: { name: 'Кадыр агай', st: 'yes', wish: 'Рахмат, сөзсүз барам.' }, c2: { name: 'Токтосун агай', st: 'yes' }, hide2: 1 - range(t, 61.2, 61.6),
+    cnt: two ? [2, 2, 0] : [1, 1, 0], tabs: two ? [2, 2, 0] : [1, 1, 0], hl: t < 61.2 ? [1, range(t, 59.6, 60.8)] : [2, range(t, 61.4, 62.6)] }), charDos(), SHIRTC);
+  tagAt(ctx, lt, 0.3, 1.0, 'Жооптор — админкада', 200, '#2a9a6a'); tagAt(ctx, t, 59.6, 61.2, 'Кадыр агай — Келет', 200, '#2a9a6a'); tagAt(ctx, t, 61.2, 63.0, 'Токтосун агай — Келет', 200, '#2a9a6a'); tagAt(ctx, t, 63.0, 65.4, 'Бакыт — жооп жок', 200, '#b0a4a8');
 }
 // ---------- дасторкон: бет маңдай ----------
 function meetShot(x, t, lt) {

@@ -111,7 +111,10 @@ def mixdown():
     music = np.stack([L, R]); voice = np.zeros(N)
     for l in json.load(open(os.path.join(ROOT, "build", EP, "lines.json"))):
         with wave.open(l["file"]) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
-        x = x / (np.abs(x).max() + 1e-9) * 0.85
+        if EP >= "ep07":  # выравнивание по громкости (RMS речи), а не по пику — реплики звучат ровно
+            act = x[np.abs(x) > 0.02]; rms = float(np.sqrt(np.mean(act ** 2))) if len(act) else 0.1
+            x = x * min(0.16 / (rms + 1e-9), 0.92 / (np.abs(x).max() + 1e-9))
+        else: x = x / (np.abs(x).max() + 1e-9) * 0.85
         i = int((l["start"] + OFF) * SR); j = min(N, i + len(x)); voice[i:j] += x[: j - i]
     m = (np.abs(voice) > 0.02).astype(float); k = int(0.25 * SR)
     sm = np.convolve(m, np.ones(k) / k, mode="same")

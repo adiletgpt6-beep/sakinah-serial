@@ -117,7 +117,8 @@ def mixdown():
         else: x = x / (np.abs(x).max() + 1e-9) * 0.85
         i = int((l["start"] + OFF) * SR); j = min(N, i + len(x)); voice[i:j] += x[: j - i]
     m = (np.abs(voice) > 0.02).astype(float); k = int(0.25 * SR)
-    sm = np.convolve(m, np.ones(k) / k, mode="same")
+    cs = np.concatenate([[0.0], np.cumsum(m)]); h = k // 2  # скользящее среднее через cumsum (быстро)
+    idx = np.arange(N); sm = (cs[np.minimum(N, idx + k - h)] - cs[np.maximum(0, idx - h)]) / k
     duck = 1 - 0.5 * np.clip(sm * 3, 0, 1)
     music *= duck; music /= np.abs(music).max() / 0.42
     mix = music + voice; f = int(0.4 * SR); mix[:, -f:] *= np.linspace(1, 0, f)

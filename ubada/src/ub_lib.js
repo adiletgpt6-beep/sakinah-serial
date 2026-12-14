@@ -3,7 +3,7 @@
 
 Object.assign(SLV, {
   ilyas: ['#c9a273', '#3a5a48'], kadyr: ['#6a4a34', '#f2eee6'], kadyrY: ['#5a6a80', null], toktosun: ['#3a4050', '#e8e4dc'],
-  toktosunY: ['#7a6a52', null], amina: ['#b98a96', null], aminaCoat: ['#f6f6f8', '#e6e6ea'], grandma: ['#3a4a6a', '#d8b850'],
+  toktosunY: ['#7a6a52', null], amina: ['#4e8288', null], aminaCoat: ['#f6f6f8', '#e6e6ea'], grandma: ['#3a4a6a', '#d8b850'],
   gulnara: ['#2a4a5a', '#d8b850'], bakyt: ['#8a6a3a', '#f2eee6'], erlan: ['#1e4aa8', '#f4f2f6'],
 });
 Object.assign(SHOULDER, { ilyas: 150, kadyr: 156, kadyrY: 146, toktosun: 162, toktosunY: 150, amina: 126, aminaCoat: 128, grandma: 160, gulnara: 164, bakyt: 170, erlan: 150 });
@@ -79,30 +79,60 @@ function beard(ctx, o, col = '#1c1614', a = 1) {
 function withBeard(hair, col, a) { return { back: hair.back, front(ctx, o) { beard(ctx, o, col, a); hair.front(ctx, o); } }; }
 function withMustache(hair, col = '#2a2220') { return { back: hair.back, front(ctx, o) { ctx.fillStyle = col; [-1, 1].forEach((s) => { ctx.beginPath(); ctx.moveTo(0, o.mouth.y - 16); ctx.bezierCurveTo(s * 22, o.mouth.y - 30, s * 50, o.mouth.y - 24, s * 56, o.mouth.y - 2); ctx.bezierCurveTo(s * 36, o.mouth.y - 10, s * 16, o.mouth.y - 8, 0, o.mouth.y - 8); ctx.fill(); }); hair.front(ctx, o); } }; }
 
-// ---------- хиджаб (Амина) ----------
-function hijab(col = '#9a7a9e', col2 = '#6e5274') {
+// ---------- хиджаб (Амина) v2: облегающий, подшарф, обёртка под подбородком, драпировка ----------
+function hijab(c = {}) {
+  const base = c.base || '#d9a6b4', dark = c.dark || '#a86e80', light = c.light || '#f6d8e0', under = c.under || '#f7efe9';
+  const cut = (o) => { const fw = o.fw, ch = o.chin, j = o.jaw ?? 0.42; // вырез лица (лоб прикрыт)
+    return [[0, -106], [fw * 0.66, -98], [fw * 0.93, -52], [fw * 0.96, 8], [fw * 0.83, ch * 0.62], [fw * j * 0.98, ch * 0.95], [0, ch + 3], [-fw * j * 0.98, ch * 0.95], [-fw * 0.83, ch * 0.62], [-fw * 0.96, 8], [-fw * 0.93, -52], [-fw * 0.66, -98]]; };
+  const outer = (o) => { const fw = o.fw; return [[0, -204], [fw * 0.78, -190], [fw + 36, -112], [fw + 42, -10], [fw + 38, 86], [fw + 14, 156], [40, o.chin + 44], [-40, o.chin + 44], [-fw - 14, 156], [-fw - 38, 86], [-fw - 42, -10], [-fw - 36, -112], [-fw * 0.78, -190]]; };
   return {
     back(ctx, o) {
-      ctx.save(); ctx.beginPath();
-      ctx.moveTo(0, -212); ctx.bezierCurveTo(o.fw + 70, -210, o.fw + 62, -40, o.fw + 70, 120); ctx.bezierCurveTo(o.fw + 120, 260, o.fw + 140, 330, 150, 380);
-      ctx.lineTo(-150, 380); ctx.bezierCurveTo(-o.fw - 140, 330, -o.fw - 120, 260, -o.fw - 70, 120); ctx.bezierCurveTo(-o.fw - 62, -40, -o.fw - 70, -210, 0, -212); ctx.closePath();
-      ctx.fillStyle = lg(ctx, -200, 0, 200, 0, [[0, col2], [0.45, col], [1, col2]]); ctx.fill(); ctx.restore();
+      // объём сзади (пучок под платком)
+      ctx.fillStyle = dark; ctx.beginPath(); blobPath(ctx, outer(o).map(([x, y]) => [x * 1.04, y * 1.02 - 4])); ctx.fill();
+      ellipse(ctx, 0, -180, o.fw * 0.7, 40, dark);
     },
     front(ctx, o) {
-      ctx.save(); ctx.beginPath();
-      // внешний контур
-      ctx.moveTo(0, -206); ctx.bezierCurveTo(o.fw + 60, -204, o.fw + 52, -40, o.fw + 46, 90); ctx.bezierCurveTo(o.fw + 60, 200, o.fw + 100, 260, 160, 330);
-      ctx.lineTo(-160, 330); ctx.bezierCurveTo(-o.fw - 100, 260, -o.fw - 60, 200, -o.fw - 46, 90); ctx.bezierCurveTo(-o.fw - 52, -40, -o.fw - 60, -204, 0, -206); ctx.closePath();
-      // окно лица
-      ctx.ellipse(0, 6, o.fw - 8, 118, 0, 0, Math.PI * 2);
-      ctx.fillStyle = lg(ctx, -160, -100, 160, 200, [[0, col], [0.6, col], [1, col2]]); ctx.fill('evenodd');
+      const fw = o.fw, ch = o.chin;
+      ctx.save();
+      // 1) драпировка на груди: от шеи мягко расходится к плечам, край ниже в центре
+      ctx.beginPath(); ctx.moveTo(-fw + 6, 130);
+      ctx.bezierCurveTo(-fw - 30, 200, -fw - 62, 270, -fw - 58, 330);
+      ctx.bezierCurveTo(-70, 372, 70, 372, fw + 58, 330);
+      ctx.bezierCurveTo(fw + 62, 270, fw + 30, 200, fw - 6, 130); ctx.closePath();
+      ctx.fillStyle = lg(ctx, -150, 150, 150, 370, [[0, light], [0.4, base], [1, dark]]); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,40,55,0.4)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.lineCap = 'round';
+      [[-40, 200, -62, 280, -56, 352], [34, 196, 54, 276, 50, 354]].forEach(([x0, y0, x1, y1, x2, y2]) => {
+        ctx.strokeStyle = 'rgba(120,55,75,0.16)'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,240,245,0.22)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0 + 16, y0 + 4); ctx.quadraticCurveTo(x1 + 16, y1, x2 + 16, y2 - 6); ctx.stroke();
+      });
+      // 2) платок вокруг лица (вырез — evenodd)
+      ctx.beginPath(); blobPath(ctx, outer(o)); blobPath(ctx, cut(o));
+      ctx.fillStyle = rg(ctx, -fw * 0.5, -150, 20, 320, [[0, light], [0.45, base], [1, dark]]); ctx.fill('evenodd');
+      // 3) обёртка: край ткани проходит под подбородком от правого виска к левому плечу
+      ctx.beginPath(); ctx.moveTo(fw + 36, 64);
+      ctx.bezierCurveTo(fw + 4, ch + 8, 30, ch + 18, -fw - 18, 152);
+      ctx.quadraticCurveTo(-fw - 40, 172, -fw - 10, 194);
+      ctx.bezierCurveTo(20, ch + 66, fw + 26, 150, fw + 40, 110); ctx.closePath();
+      ctx.save(); ctx.shadowColor = 'rgba(90,40,55,0.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+      ctx.fillStyle = lg(ctx, fw, 60, -fw, 190, [[0, base], [0.5, light], [1, base]]); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = 'rgba(110,50,70,0.35)'; ctx.lineWidth = 3; ctx.stroke();
+      // тень под краем выреза на лице
+      ctx.save(); ctx.beginPath(); blobPath(ctx, cut(o)); ctx.clip();
+      ctx.strokeStyle = 'rgba(120,60,50,0.22)'; ctx.lineWidth = 14; ctx.beginPath(); blobPath(ctx, cut(o)); ctx.stroke(); ctx.restore();
+      // 4) подшарф — светлая полоска над лбом
+      ctx.strokeStyle = under; ctx.lineWidth = 11; ctx.beginPath();
+      ctx.moveTo(-fw * 0.95, -30); ctx.bezierCurveTo(-fw * 0.95, -96, -fw * 0.5, -114, 0, -114); ctx.bezierCurveTo(fw * 0.5, -114, fw * 0.95, -96, fw * 0.95, -30); ctx.stroke();
+      // 5) блики и складки на голове
+      ctx.strokeStyle = 'rgba(255,245,248,0.5)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, -40, fw + 26, Math.PI * 1.12, Math.PI * 1.42); ctx.stroke();
+      ctx.strokeStyle = 'rgba(110,50,70,0.25)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(fw + 26, -110); ctx.quadraticCurveTo(fw + 40, -20, fw + 30, 60); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-fw - 26, -110); ctx.quadraticCurveTo(-fw - 40, -20, -fw - 30, 80); ctx.stroke();
+      // контур
+      ctx.strokeStyle = 'rgba(90,40,55,0.5)'; ctx.lineWidth = 3; ctx.beginPath(); blobPath(ctx, outer(o)); ctx.stroke();
+      // 6) жемчужная булавка
+      ellipse(ctx, -fw - 16, 172, 10, 10, '#fbf7f2'); ellipse(ctx, -fw - 19, 168, 3.5, 3.5, '#ffffff'); ctx.strokeStyle = 'rgba(150,120,110,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(-fw - 16, 172, 10, 0, 7); ctx.stroke();
       ctx.restore();
-      // складки и кромка вокруг лица
-      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 6, o.fw - 4, 122, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
-      ctx.strokeStyle = 'rgba(40,20,40,0.22)'; ctx.lineWidth = 4;
-      [[-1], [1]].forEach(([s]) => { ctx.beginPath(); ctx.moveTo(s * (o.fw - 10), 120); ctx.quadraticCurveTo(s * (o.fw + 20), 210, s * 120, 300); ctx.stroke(); ctx.beginPath(); ctx.moveTo(s * 40, 160); ctx.quadraticCurveTo(s * 60, 240, s * 50, 320); ctx.stroke(); });
-      // брошь
-      ellipse(ctx, o.fw - 6, 112, 9, 9, '#f2d27a'); ctx.restore();
     },
   };
 }
@@ -141,8 +171,10 @@ function charToktosunY(ex = {}) {
 }
 function charAmina(ex = {}) {
   const hj = hijab();
-  return Object.assign(charAidana(), KG.skinB, { hairBack: hj.back, hairFront: hj.front, blush: 0.28, lipColor: '#c8606a',
-    eye: KG_EYE({ x: 38, w: 27, h: 15, ir: 13.5, lashes: true, tilt: 3, iris: '#4a2a1a' }) }, ex);
+  return Object.assign(charAidana(), KG.skinB, { skinDeep: '#e2b096', skinShade: '#e4ae92', fw: 86, chin: 120, jaw: 0.38, hairBack: hj.back, hairFront: hj.front, blush: 0.36, lipColor: '#cf6a78',
+    eye: KG_EYE({ x: 37, w: 28, h: 16, ir: 14.5, lashes: true, tilt: 4, iris: '#5a3420', iris2: '#9a6a44' }), lash: '#1a0c0c',
+    brow: { y: -44, in: 12, out: 58, arch: 10, th: 6, color: '#2a1812' },
+    nose: { y: 32, w: 10, len: 24 }, mouth: { y: 72, w: 24, maxOpen: 28, line: '#a8404e' } }, ex);
 }
 function charGrandma(ex = {}) { return charChongApa(ex); }
 function charGulnara(ex = {}) { const sc = scarf('#3a6a8a', '#2a4e66'); return Object.assign(charApa(), { hairBack: sc.back, hairFront: sc.front }, ex); }
@@ -190,13 +222,13 @@ const bodyGulnara = bodyVestFn(['#1a3a48', '#2a4a5a', '#12303c'], ['#7a2a3a', '#
 // Амина: длинное платье (рукава через arm('amina')) или белый халат фармацевта
 function bodyAmina(ctx, P) {
   const sw = 140, h = 520; neck(ctx, P, 72);
-  fillTorso(ctx, torsoShape(sw, h), '#a07480', '#c99aa6', '#8a6270');
-  ctx.strokeStyle = 'rgba(255,240,245,0.35)'; ctx.lineWidth = 3; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-90 + i * 60, 200); ctx.lineTo(-100 + i * 66, h); ctx.stroke(); }
+  fillTorso(ctx, torsoShape(sw, h), '#3e6e74', '#5a9096', '#335c62');
+  ctx.strokeStyle = 'rgba(230,250,250,0.25)'; ctx.lineWidth = 3; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-90 + i * 60, 200); ctx.lineTo(-100 + i * 66, h); ctx.stroke(); }
 }
 function bodyAminaCoat(ctx, P) {
   const sw = 146, h = 520; neck(ctx, P, 72);
   fillTorso(ctx, torsoShape(sw, h), '#dcdce2', '#fafafc', '#d0d0d8');
-  ctx.fillStyle = '#a07480'; ctx.beginPath(); ctx.moveTo(-40, 60); ctx.lineTo(40, 60); ctx.lineTo(30, h); ctx.lineTo(-30, h); ctx.fill();
+  ctx.fillStyle = '#4e8288'; ctx.beginPath(); ctx.moveTo(-40, 60); ctx.lineTo(40, 60); ctx.lineTo(30, h); ctx.lineTo(-30, h); ctx.fill();
   ctx.strokeStyle = 'rgba(120,120,140,0.5)'; ctx.lineWidth = 3; [-1, 1].forEach((s) => { ctx.beginPath(); ctx.moveTo(s * 40, 60); ctx.lineTo(s * 30, h); ctx.stroke(); });
   // бейдж
   ctx.save(); ctx.translate(-92, 210); ctx.rotate(-0.04);
@@ -439,3 +471,97 @@ function doorFrame(ctx, x, w, h, open, col = '#7a4a2a') {
 }
 // тексты сцены поверх (свои плашки)
 function tagAt(ctx, lt, a, b, text, y = 200, col = '#2a9a6a') { if (lt >= a && lt < b) pill(ctx, text, W / 2, y, range(lt, a, a + 0.3), col); }
+
+// ===== 4–6-бөлүмдөр үчүн =====
+// түнкү көчө: үйлөр, терезелер, фонарь
+function nightStreet(x, t) {
+  x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#070a1c'], [0.55, '#1a2046'], [1, '#0c0e1c']]); x.fillRect(0, 0, W, H);
+  const r = rng(9); for (let i = 0; i < 40; i++) ellipse(x, r() * W, r() * 500, 2, 2, `rgba(255,255,240,${0.3 + r() * 0.5})`);
+  ellipse(x, 220, 230, 46, 46, '#f4eed8'); glow(x, 220, 230, 180, 'rgba(240,235,210,0.25)');
+  [[-40, 520, 300], [240, 640, 260], [480, 460, 330], [790, 580, 330]].forEach(([bx, by, bw], j) => {
+    x.fillStyle = j % 2 ? '#141830' : '#1a1e38'; x.fillRect(bx, by, bw, 1300 - by);
+    for (let yy = by + 50; yy < 1180; yy += 110) for (let xx = bx + 30; xx < bx + bw - 50; xx += 80) {
+      const on = r() > 0.55; x.fillStyle = on ? '#f2c870' : '#262a48'; x.fillRect(xx, yy, 44, 60); if (on) glow(x, xx + 22, yy + 30, 50, 'rgba(255,200,110,0.18)');
+    }
+  });
+  x.fillStyle = '#1c1c26'; x.fillRect(0, 1240, W, 80); x.fillStyle = '#26262f'; x.fillRect(0, 1320, W, H);
+  x.fillStyle = '#3a3a48'; x.fillRect(0, 1236, W, 10);
+  // фонарь
+  x.fillStyle = '#2a2a34'; x.fillRect(930, 620, 16, 640); x.fillRect(870, 610, 90, 14);
+  ellipse(x, 878, 636, 26, 14, '#ffe6a8'); glow(x, 878, 680, 360, 'rgba(255,214,140,0.35)');
+  x.fillStyle = 'rgba(255,214,140,0.10)'; x.beginPath(); x.moveTo(860, 640); x.lineTo(640, 1320); x.lineTo(1080, 1320); x.lineTo(900, 640); x.fill();
+}
+// күндүзгү көчө (дарыкананын алды)
+function dayStreet(x, t) {
+  x.fillStyle = lg(x, 0, 0, 0, 900, [[0, '#8cc4ec'], [1, '#dcecf6']]); x.fillRect(0, 0, W, H);
+  ellipse(x, 160, 300, 120, 40, 'rgba(255,255,255,0.8)'); ellipse(x, 260, 280, 90, 44, 'rgba(255,255,255,0.8)');
+  x.fillStyle = '#4a7a5a'; ellipse(x, 120, 760, 190, 220, '#4f8a5c'); ellipse(x, 60, 640, 130, 150, '#5f9a6a'); x.fillStyle = '#6a4a30'; x.fillRect(100, 800, 40, 460);
+  // дарыкананын фасады
+  x.fillStyle = '#eef2ee'; x.fillRect(360, 380, 760, 880); x.fillStyle = '#d8e0da'; x.fillRect(360, 380, 760, 40);
+  x.fillStyle = '#2a9a6a'; x.beginPath(); x.roundRect(430, 450, 560, 120, 24); x.fill();
+  x.fillStyle = '#fff'; x.fillRect(460, 500, 50, 18); x.fillRect(476, 484, 18, 50); x.font = '900 62px Montserrat'; x.textAlign = 'left'; x.fillText('ДАРЫКАНА', 540, 534);
+  x.fillStyle = lg(x, 0, 640, 0, 1240, [[0, '#a8d0e4'], [1, '#d8eef6']]); x.fillRect(440, 640, 260, 600); x.fillRect(760, 640, 300, 420);
+  x.strokeStyle = '#7a8a84'; x.lineWidth = 10; x.strokeRect(440, 640, 260, 600); x.strokeRect(760, 640, 300, 420);
+  x.fillStyle = '#c8ccc8'; x.fillRect(0, 1240, W, 100); x.fillStyle = '#9aa09e'; x.fillRect(0, 1330, W, H);
+  x.fillStyle = 'rgba(255,255,255,0.4)'; for (let i = 0; i < 8; i++) x.fillRect(i * 150, 1240, 4, 100);
+}
+// кара машина (капталынан)
+function car(ctx, x, y, s = 1, col = '#14161c', lights = true) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ellipse(ctx, 0, 130, 420, 26, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-420, 90); ctx.lineTo(-410, -10); ctx.lineTo(-250, -40); ctx.lineTo(-150, -150); ctx.lineTo(170, -150); ctx.lineTo(280, -40); ctx.lineTo(410, -20); ctx.lineTo(420, 90); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3a4a64'; ctx.beginPath(); ctx.moveTo(-130, -130); ctx.lineTo(0, -130); ctx.lineTo(0, -46); ctx.lineTo(-220, -46); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(20, -130); ctx.lineTo(160, -130); ctx.lineTo(250, -46); ctx.lineTo(20, -46); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-400, 0); ctx.lineTo(400, 10); ctx.stroke();
+  [-260, 260].forEach((wx) => { ellipse(ctx, wx, 90, 70, 70, '#0a0a0c'); ellipse(ctx, wx, 90, 36, 36, '#8a8e96'); });
+  if (lights) { ellipse(ctx, 404, 0, 14, 18, '#fff4c8'); glow(ctx, 470, 10, 160, 'rgba(255,240,190,0.45)'); ellipse(ctx, -410, 10, 10, 16, '#e8323c'); }
+  ctx.restore();
+}
+// белек кутуча
+function giftBox(ctx, x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#b8283a'; ctx.beginPath(); ctx.roundRect(-70, -50, 140, 110, 8); ctx.fill();
+  ctx.fillStyle = '#c8323e'; ctx.fillRect(-78, -64, 156, 30);
+  ctx.fillStyle = '#f2c94c'; ctx.fillRect(-10, -64, 20, 124); ctx.fillRect(-78, -54, 156, 12);
+  ctx.strokeStyle = '#f2c94c'; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(-22, -76, 24, 14, -0.4, 0, 7); ctx.ellipse(22, -76, 24, 14, 0.4, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+// гүл десте
+function bouquet(ctx, x, y, s = 1, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.strokeStyle = '#3a7a3a'; ctx.lineWidth = 8; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 4, 120); ctx.lineTo(i * 22, -40); ctx.stroke(); }
+  const cols = ['#e84a6a', '#f27a9a', '#ffffff', '#e8323c', '#f2a0b8', '#ffd0dc', '#d82a4a'];
+  [[-60, -60], [0, -90], [60, -60], [-30, -20], [30, -20], [-80, -10], [80, -10]].forEach(([fx, fy], i) => {
+    ellipse(ctx, fx, fy, 34, 30, cols[i]); ellipse(ctx, fx, fy, 16, 14, 'rgba(0,0,0,0.12)');
+  });
+  ctx.fillStyle = '#f6eadf'; ctx.beginPath(); ctx.moveTo(-90, 10); ctx.lineTo(90, 10); ctx.lineTo(24, 150); ctx.lineTo(-24, 150); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e84a6a'; ctx.fillRect(-28, 90, 56, 16);
+  ctx.restore();
+}
+// үч телефон: ар бирине жеке чакыруу (өз аты менен)
+function threeInvites(ctx, t, lt, names, o = {}) {
+  bgLayer('ti_bg', 22, o.bg || roomBg, t); ctx.fillStyle = 'rgba(20,14,30,0.55)'; ctx.fillRect(0, 0, W, H);
+  names.forEach((nm, i) => {
+    const k = easeOut(range(lt, 0.2 + i * 0.5, 0.8 + i * 0.5)); if (k <= 0) return;
+    const x = 190 + i * 350, y = 900 + (1 - k) * 300 + (i === 1 ? -60 : 30);
+    ctx.save(); ctx.globalAlpha = k;
+    phone(ctx, x, y, 0.63, t, (i - 1) * 0.06, (c, w, hh) => { envNameScreen(c, w, hh, nm, range(lt, 0.6 + i * 0.5, 1.8 + i * 0.5), 420, 1.15); });
+    ctx.restore();
+    const kl = range(lt, 1.0 + i * 0.5, 1.4 + i * 0.5); if (kl > 0) { ctx.save(); ctx.globalAlpha = kl; ctx.font = '900 36px Montserrat'; ctx.textAlign = 'center'; const tw = ctx.measureText(nm).width + 44; ctx.fillStyle = ['#7a5ae8', '#f28a3a', '#2a9a6a'][i % 3]; ctx.beginPath(); ctx.roundRect(x - tw / 2, y + 360, tw, 64, 32); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(nm, x, y + 404); ctx.restore(); }
+  });
+}
+// админка: ким келет (RSVP тизмеси)
+function rsvpScreen(c, w, hh, rows, k = 1) {
+  c.fillStyle = '#f7f3ef'; c.beginPath(); c.roundRect(0, 0, w, hh, 40); c.fill();
+  c.fillStyle = '#2a1a24'; c.textAlign = 'left'; c.font = '900 44px Montserrat'; c.fillText('Коноктор', 40, 150);
+  c.fillStyle = '#9a8a90'; c.font = '700 26px Montserrat'; c.fillText('Жооптор (RSVP)', 40, 196);
+  rows.forEach(([name, st], i) => {
+    const kk = range(k, i * 0.25, i * 0.25 + 0.3); if (kk <= 0) return;
+    const y = 250 + i * 150; c.save(); c.globalAlpha = kk;
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(28, y, w - 56, 124, 24); c.fill(); c.strokeStyle = '#ece4de'; c.lineWidth = 3; c.stroke();
+    ellipse(c, 92, y + 62, 34, 34, ['#7a5ae8', '#f28a3a', '#2a9a6a'][i % 3]); c.fillStyle = '#fff'; c.font = '900 30px Montserrat'; c.textAlign = 'center'; c.fillText(name[0], 92, y + 73);
+    c.textAlign = 'left'; c.fillStyle = '#2a1a24'; c.font = '800 30px Montserrat'; c.fillText(name, 142, y + 56);
+    const ok = st === 'yes'; c.fillStyle = ok ? '#2a9a6a' : '#b0a4a8'; c.font = '800 26px Montserrat'; c.fillText(ok ? '✓ Келет' : '… жооп жок', 142, y + 96);
+    c.restore();
+  });
+}

@@ -1,10 +1,5 @@
 // ===== Обложка рилса: «ЧАКЫРУУ · 1-бөлүм · Айпери деген ким?!» =====
 // Важное — в центральной зоне 3:4 (y 240–1680), чтобы не обрезалось в сетке профиля.
-function strokeText(c, txt, x, y, font, fill, stroke, lw) {
-  c.font = font; c.textAlign = 'center'; c.lineJoin = 'round';
-  c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 24; c.shadowOffsetY = 8; c.strokeStyle = stroke; c.lineWidth = lw; c.strokeText(txt, x, y); c.shadowColor = 'transparent';
-  c.fillStyle = fill; c.fillText(txt, x, y);
-}
 function drawCover() {
   const c = ctx, t = 1.3;
   c.setTransform(1, 0, 0, 1, 0, 0);

@@ -22,3 +22,8 @@ function coverChrome(c, o) {
   // крючок
   strokeText(c, o.hook, W / 2, 1640, '900 84px Montserrat', '#ffd83a', '#2a0a0e', 16);
 }
+function strokeText(c, txt, x, y, font, fill, stroke, lw) {
+  c.font = font; c.textAlign = 'center'; c.lineJoin = 'round';
+  c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 24; c.shadowOffsetY = 8; c.strokeStyle = stroke; c.lineWidth = lw; c.strokeText(txt, x, y); c.shadowColor = 'transparent';
+  c.fillStyle = fill; c.fillText(txt, x, y);
+}

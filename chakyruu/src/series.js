@@ -155,11 +155,11 @@ function sStudio(ctx, t, lt) {
     ctx.save(); ctx.globalAlpha = g2; ctx.translate(W / 2, 1190 + (1 - g2) * 60);
     ctx.fillStyle = 'rgba(30,8,16,0.82)'; ctx.beginPath(); ctx.roundRect(-430, -110, 860, 220, 40); ctx.fill();
     ctx.strokeStyle = 'rgba(242,201,76,0.8)'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.textAlign = 'center'; ctx.fillStyle = '#ffd83a'; ctx.font = '900 50px Montserrat'; ctx.fillText(`${EP_NUM + 1}-БӨЛҮМ ЖАКЫНДА`, 0, -38);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffd83a'; ctx.font = '900 50px Montserrat'; ctx.fillText(window.STUDIO_NEXT || `${EP_NUM + 1}-БӨЛҮМ ЖАКЫНДА`, 0, -38);
     const bs = 1 + Math.sin(clamp(tap) * Math.PI) * -0.08;
     ctx.save(); ctx.translate(0, 45); ctx.scale(bs, bs);
     ctx.fillStyle = on ? '#4a4a52' : '#e0245e'; ctx.beginPath(); ctx.roundRect(-230, -40, 460, 80, 40); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '900 40px Montserrat'; ctx.fillText(on ? '✓ Жазылдыңыз' : '+ Жазылуу', 0, 14);
+    ctx.fillStyle = '#fff'; ctx.font = '900 40px Montserrat'; ctx.fillText(on ? (window.STUDIO_BTN_ON || '✓ Жазылдыңыз') : (window.STUDIO_BTN || '+ Жазылуу'), 0, 14);
     ctx.restore();
     tapFx(ctx, 120, 45, tap, '255,255,255');
     ctx.restore();
@@ -181,7 +181,7 @@ function subs(ctx, t, yAt = () => 1560) {
   const k = (t - l.start) / l.dur;
   const c = chunks(l).find((c) => k < c.b) || chunks(l).slice(-1)[0];
   const a = clamp((t - l.start + 0.05) / 0.12) * (1 - range(t, l.start + l.dur + 0.4, l.start + l.dur + 0.55));
-  const col = { azamat: '#ffffff', aidana: '#ffd6e2', apa: '#ffe14a', dos: '#9ff0c8', manager: '#bcd4ff', uncle: '#ffc89a' }[l.speaker] || '#fff';
+  const col = { azamat: '#ffffff', aidana: '#ffd6e2', apa: '#ffe14a', dos: '#9ff0c8', manager: '#bcd4ff', uncle: '#ffc89a', chongapa: '#e6d4ff', aiperi: '#9fe6ff' }[l.speaker] || '#fff';
   const y = yAt(t);
   subtitle(ctx, c.ky, y, col, 56, a);
   if (SHOW_RU && c.ru) subtitle(ctx, c.ru, y + (c.ky.length > 30 ? 120 : 76), 'rgba(255,255,255,0.8)', 34, a * 0.9);

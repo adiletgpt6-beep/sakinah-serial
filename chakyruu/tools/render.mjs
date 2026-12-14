@@ -6,7 +6,7 @@ import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const EP = process.argv[2] || 'ep01';
 const out = process.argv[3] || path.join(root, `out/chakyruu_${EP}.mp4`);
-const FPS = 30, DUR = +(process.env.DUR || ({ ep02: 53.9, ep03: 59.9, ep04: 50.7, ep05: 57.1, ep06: 53.7 }[EP] ?? 64.3)), N = Math.round(FPS * DUR);
+const FPS = 30, DUR = +(process.env.DUR || ({ ep02: 53.9, ep03: 59.9, ep04: 50.7, ep05: 57.1, ep06: 53.7, ep07: 56.3, ep08: 60.6, ep09: 62.7, ep10: 64.7 }[EP] ?? 64.3)), N = Math.round(FPS * DUR);
 const lines = JSON.parse(fs.readFileSync(path.join(root, `build/${EP}/lines.json`), 'utf8'));
 const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
 const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });

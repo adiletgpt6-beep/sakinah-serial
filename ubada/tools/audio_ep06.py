@@ -18,7 +18,8 @@ happy_bass(58.6, 65.3); ding(59.7, 0.08, 1760); ding(61.3, 0.08, 1760)
 # бет маңдай
 sting(66.9, 0.45); tense_pulse(67.0, 77.8, 0.9); heartbeat(73.0, 77.8, 80, 0.18)
 # Бакыт келди
-heartbeat(78.0, 80.4, 100, 0.25); for k in range(3): hit(80.4 + k * 0.3, 0.3)
+heartbeat(78.0, 80.4, 100, 0.25)
+for k in range(3): hit(80.4 + k * 0.3, 0.3)
 sting(81.2, 0.45); hit(82.6, 0.5); heartbeat(82.7, 84.2, 110, 0.25)
 studio_cues(84.32)
 mixdown()

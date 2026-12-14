@@ -412,10 +412,12 @@ function langScreen(c, w, hh, lang, menu = 0, cy = 330, z = 1.12) {
   c.fillStyle = '#fbf8f2'; c.beginPath(); c.roundRect(bx, by, bw, bh, bh / 2); c.fill(); c.strokeStyle = '#d8c4a0'; c.lineWidth = 2; c.stroke();
   c.fillStyle = '#3a3030'; c.textAlign = 'left'; c.font = `${30 * m.s}px Georgia, serif`; c.fillText('🌐 ' + (lang === 'ru' ? 'Русский' : 'Кыргызча') + ' ˅', bx + 22 * m.s, by + 52 * m.s);
   if (menu > 0) {
-    c.save(); c.globalAlpha = clamp(menu * 2); const my = by + bh + 12 * m.s;
-    c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(0,0,0,0.2)'; c.shadowBlur = 20; c.beginPath(); c.roundRect(bx, my, bw * 1.2, 160 * m.s, 20); c.fill(); c.shadowColor = 'transparent';
-    c.fillStyle = '#f0e6ea'; c.fillRect(bx, my + (lang === 'ru' ? 80 : 0) * m.s, bw * 1.2, 80 * m.s);
-    c.fillStyle = '#3a3030'; c.font = `${30 * m.s}px Georgia, serif`; c.fillText('Кыргызча', bx + 24 * m.s, my + 52 * m.s); c.fillText('Русский', bx + 24 * m.s, my + 132 * m.s);
+    // реальный список языков сайта (src/i18n/dict.ts → LANGS)
+    const L = ['Кыргызча', 'Русский', 'Қазақша', 'O‘zbekcha', 'Türkçe', 'English'], ih = 80 * m.s;
+    c.save(); c.globalAlpha = clamp(menu * 2); const my = by + bh + 12 * m.s, mw = bw * 1.25;
+    c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(0,0,0,0.2)'; c.shadowBlur = 20; c.beginPath(); c.roundRect(bx, my, mw, ih * L.length, 20); c.fill(); c.shadowColor = 'transparent';
+    c.fillStyle = '#f0e6ea'; c.fillRect(bx, my + (lang === 'ru' ? 1 : 0) * ih, mw, ih);
+    c.fillStyle = '#3a3030'; c.font = `${30 * m.s}px Georgia, serif`; L.forEach((n, i) => c.fillText(n, bx + 24 * m.s, my + i * ih + 52 * m.s));
     c.restore();
   }
   c.restore();

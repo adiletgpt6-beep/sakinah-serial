@@ -51,9 +51,9 @@ function friendsShot(ctx, t, o = {}) {
 function rsvpAd(c, w, hh, k) { const m = shotAt(c, w, hh, 'tpl_rsvp', 400, lerp(520, 1000, easeInOut(range(k, 0.3, 2.4))), 1.12); if (m) { const [x, y] = m.p(140, 668); tapFx(c, x, y, range(k, 0.8, 1.3)); } return m; }
 function sDos(ctx, t, lt) {
   const a1 = st('l05') - 0.3, a2 = st('l06') - 0.3, a3 = st('l06') + 2.0, a4 = en('l06') + 1.2;
-  if (t > a1 && t < a2) { const k = t - a1, ru = k > 3.0;
-    phoneCloseup(ctx, t, k, (c, w, hh) => { const m = langScreen(c, w, hh, ru ? 'ru' : 'ky', k > 1.8 && k < 3.2 ? range(k, 1.8, 2.1) : 0, 330, 1.12); if (m) { const [bx, by] = m.p(150, 70); tapFx(c, bx, by, range(k, 1.5, 2.0)); const [mx, my] = m.p(150, 230); tapFx(c, mx, my, range(k, 2.6, 3.1)); } return m; }, charDos(), SHIRTC);
-    showTags(ctx, k, [[0.2, 'Бир чакыруу — эки тилде', '#7a5ae8'], [2.4, 'Конок өзү тандайт', '#ff7aa8'], [3.2, 'Кыргызча / Русский', '#2a9a6a']], 200); return; }
+  if (t > a1 && t < a2) { const k = t - a1, D = en('l05') - st('l05'), ru = k > D - 0.6;
+    phoneCloseup(ctx, t, k, (c, w, hh) => { const m = langScreen(c, w, hh, ru ? 'ru' : 'ky', k > 1.6 && k < D - 0.4 ? range(k, 1.6, 1.9) : 0, 330, 1.12); if (m) { const [bx, by] = m.p(150, 70); tapFx(c, bx, by, range(k, 1.3, 1.8)); const [mx, my] = m.p(150, 230); tapFx(c, mx, my, range(k, D - 1.1, D - 0.6)); } return m; }, charDos(), SHIRTC);
+    showTags(ctx, k, [[0.2, 'Бир чакыруу — 6 тилде', '#7a5ae8'], [2.2, 'KG · RU · KZ · UZ · TR · EN', '#2a9a6a'], [D - 0.8, 'Конок өзү тандайт', '#ff7aa8']], 200); return; }
   if (t > a2 && t < a3) { const k = t - a2; phoneCloseup(ctx, t, k, (c, w, hh) => rsvpAd(c, w, hh, k), charDos(), SHIRTC); showTags(ctx, k, [[0.2, 'Конок анкетасы', '#ff7aa8']], 200); return; }
   if (t > a3 && t < a4) { const k = t - a3; phoneCloseup(ctx, t, k, (c, w, hh) => admScreen(c, w, hh, { cy: lerp(560, 1060, easeInOut(range(k, 0.3, 2.6))), z: 1.06, hl: [1, range(k, 1.8, 2.8)] }), charDos(), SHIRTC); showTags(ctx, k, [[0.2, 'Жооп — дароо админкада', '#2a9a6a']], 200); return; }
   friendsShot(ctx, t, { il: t > st('l07') ? { smile: 0.7, look: [0.7, -0.05] } : {}, dos: t < en('l04') ? { smile: 1, wide: 0.4, browRaise: 0.9 } : {} });

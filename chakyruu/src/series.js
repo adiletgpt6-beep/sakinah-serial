@@ -181,7 +181,7 @@ function subs(ctx, t, yAt = () => 1560) {
   const k = (t - l.start) / l.dur;
   const c = chunks(l).find((c) => k < c.b) || chunks(l).slice(-1)[0];
   const a = clamp((t - l.start + 0.05) / 0.12) * (1 - range(t, l.start + l.dur + 0.4, l.start + l.dur + 0.55));
-  const col = { azamat: '#ffffff', aidana: '#ffd6e2', apa: '#ffe14a', dos: '#9ff0c8' }[l.speaker] || '#fff';
+  const col = { azamat: '#ffffff', aidana: '#ffd6e2', apa: '#ffe14a', dos: '#9ff0c8', manager: '#bcd4ff' }[l.speaker] || '#fff';
   const y = yAt(t);
   subtitle(ctx, c.ky, y, col, 56, a);
   if (SHOW_RU && c.ru) subtitle(ctx, c.ru, y + (c.ky.length > 30 ? 120 : 76), 'rgba(255,255,255,0.8)', 34, a * 0.9);

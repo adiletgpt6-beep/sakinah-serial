@@ -83,7 +83,7 @@ applause(9.0, 3.0, 0.14); komuz_groove(9.1, 35.8, 124, 0.9); for_k = [clink(c, 0
 applause(34.6, 1.6, 0.1)
 happy_bass(35.9, 44.3); for_k = [ding(35.9 + c, 0.1, 1760) for c in (3.2, 3.9, 4.6, 5.4)]; ding(42.6, 0.12, 2093)
 add(pad([hz(62), hz(66), hz(69), hz(74)], 5.6, 0.6), 44.4, 0.12)
-komuz_groove(50.0, 52.8, 132, 1.1); happy_bass(50.0, 52.8); applause(50.0, 2.8, 0.14)
+add(pad([hz(62), hz(66), hz(69), hz(74)], 2.4, 0.6), 50.6, 0.1); click(51.35); add(noise(0.18, 0.7) * np.exp(-18 * T(0.18)), 51.4, 0.35); applause(51.5, 1.3, 0.12)
 studio_cues(52.8); applause(61.0, 3.5, 0.1)
 music = np.stack([L, R]); voice = np.zeros(N)
 for l in json.load(open(os.path.join(ROOT, "build", EP, "lines.json"))):

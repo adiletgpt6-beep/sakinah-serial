@@ -101,6 +101,7 @@ function sMontage(ctx, t, lt) {
 function sCouple(ctx, t, lt) {
   ctx.save(); cam(ctx, W / 2, H * 0.4, 1.1 + lt * 0.03);
   bgLayer('c_hall', 5, toyHall, t);
+  hearts(ctx, t, 12, 8);
   const PZ = charAzamat(), spZ = lip('azamat', t);
   const hZ = charAzamat({ t, mOpen: spZ * 0.85, smile: 0.9, browRaise: 0.5, eyeOpen: blink(lt, 1, 2.6), look: [0.6, 0], blush: 0.3 });
   drawChar2(ctx, 330, 1230, 1.4, bodyAzamat, PZ, hZ, 0.05, { front: (c) => arm(c, PZ, 'azamat', 1, [230, 180], { pose: 'open', hs: 1.0, drot: -0.6 }) });
@@ -108,32 +109,49 @@ function sCouple(ctx, t, lt) {
   const hB = charBride({ t, mOpen: spB * 0.85, smile: 0.95, browRaise: 0.5, eyeOpen: blink(lt, 2, 2.6), look: [-0.6, 0], blush: 0.6 });
   drawChar2(ctx, 750, 1240, 1.38, bodyBride, PB, hB, -0.05, { front: (c) => arm(c, PB, 'bride', -1, [-230, 180], { pose: 'open', hs: 0.95, drot: 0.6 }) });
   ctx.restore();
-  hearts(ctx, t, 12, 8);
 }
-function sDance(ctx, t, lt) {
-  ctx.save(); cam(ctx, W / 2, H * 0.42, 1.0 + lt * 0.02);
-  bgLayer('d_hall', 4, toyHall, t);
-  const b = (k) => Math.sin(t * 8 + k) * 14;
-  drawChar2(ctx, 160, 1350 + b(1), 1.0, bodyApa, charApa(), charApa({ t, mOpen: 0.3, smile: 1, eyeOpen: 0.4 }), Math.sin(t * 4) * 0.08, {});
-  drawChar2(ctx, 920, 1350 + b(2), 1.0, bodyDos, charDos(), charDos({ t, mOpen: 0.4, smile: 1, eyeOpen: 0.4 }), Math.sin(t * 4 + 1) * 0.08, {});
+// финал: общее семейное фото (без танцев) — вспышка, кадр застывает фотокарточкой
+function familyGroup(x, t, lt) {
+  toyHall(x, t);
+  x.save(); cam(x, W / 2, H * 0.45, 1.02);
+  const still = (k) => Math.sin(t * 2 + k) * 2;
+  drawChar2(x, 140, 1330, 0.95, bodyChongApa, charChongApa(), charChongApa({ t, mOpen: 0.1, smile: 1, eyeOpen: 0.7, blush: 0.4 }), 0.03, {});
+  drawChar2(x, 940, 1330, 0.95, bodyApa, charApa(), charApa({ t, mOpen: 0.1, smile: 1, eyeOpen: blink(lt, 4, 2.2), blush: 0.4 }), -0.03, {});
+  drawChar2(x, 260, 1420, 0.85, bodyDos, charDos(), charDos({ t, mOpen: 0.2, smile: 1, eyeOpen: blink(lt, 5, 2.4) }), 0.04, {});
+  drawChar2(x, 830, 1420, 0.85, bodyAiperi, charAiperi(), charAiperi({ t, mOpen: 0.1, smile: 1, eyeOpen: blink(lt, 6, 2.5) }), -0.04, {});
   const PZ = charAzamat(), PB = charBride();
-  drawChar2(ctx, 400, 1250 + b(3), 1.3, bodyAzamat, PZ, charAzamat({ t, mOpen: 0.3, smile: 1, eyeOpen: 0.4 }), Math.sin(t * 4) * 0.06, { front: (c) => arm(c, PZ, 'azamat', -1, [-240, -220 + b(4)], { pose: 'open', hs: 1.0, spread: 0.6 }) });
-  drawChar2(ctx, 680, 1260 + b(5), 1.28, bodyBride, PB, charBride({ t, mOpen: 0.3, smile: 1, eyeOpen: 0.4, blush: 0.6 }), Math.sin(t * 4 + 2) * 0.06, { front: (c) => arm(c, PB, 'bride', 1, [230, -220 + b(6)], { pose: 'open', hs: 0.95, spread: 0.6 }) });
-  ctx.restore();
-  confetti(ctx, t, 90, 6);
-  const k = easeOut(range(lt, 0.2, 0.7));
-  if (k > 0) {
-    ctx.save(); ctx.globalAlpha = k; ctx.translate(W / 2, 360); ctx.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k);
-    ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '900 96px Montserrat'; ctx.strokeStyle = 'rgba(40,10,14,0.9)'; ctx.lineWidth = 16;
-    ctx.strokeText('БАКТЫЛУУ', 0, 0); ctx.strokeText('БОЛГУЛА!', 0, 105);
-    ctx.fillStyle = lg(ctx, 0, -80, 0, 110, [[0, '#fff2b0'], [1, '#d8a03a']]); ctx.fillText('БАКТЫЛУУ', 0, 0); ctx.fillText('БОЛГУЛА!', 0, 105);
+  drawChar2(x, 420, 1260 + still(1), 1.25, bodyAzamat, PZ, charAzamat({ t, mOpen: 0.15, smile: 1, eyeOpen: blink(lt, 1, 2.6), look: [0, 0] }), 0.04, {});
+  drawChar2(x, 670, 1270 + still(2), 1.22, bodyBride, PB, charBride({ t, mOpen: 0.15, smile: 1, eyeOpen: blink(lt, 2, 2.6), look: [0, 0], blush: 0.6 }), -0.04, {});
+  x.restore();
+}
+function sPhoto(ctx, t, lt) {
+  const SNAP = 0.8;
+  if (lt < SNAP) {
+    const [, x] = layer('fp_live'); familyGroup(x, t, lt); ctx.drawImage(layers['fp_live'], 0, 0);
+    // «камера» — рамка видоискателя
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 8; const m = 90, L = 90;
+    [[m, m + 120, 1, 1], [W - m, m + 120, -1, 1], [m, H - m - 260, 1, -1], [W - m, H - m - 260, -1, -1]].forEach(([px, py, sx, sy]) => { ctx.beginPath(); ctx.moveTo(px, py + sy * L); ctx.lineTo(px, py); ctx.lineTo(px + sx * L, py); ctx.stroke(); });
     ctx.restore();
+    return;
   }
+  // застывший кадр (снимок в момент SNAP)
+  const [ph, x] = layer('fp_snap'); familyGroup(x, 50.6 + SNAP, SNAP);
+  bgLayer('fp_bg', 14, toyHall, t); ctx.fillStyle = 'rgba(20,6,16,0.45)'; ctx.fillRect(0, 0, W, H); hearts(ctx, t, 8, 9);
+  const k = easeOut(range(lt, SNAP, SNAP + 0.5));
+  ctx.save(); ctx.translate(W / 2, 860); ctx.rotate(-0.04 * k); const s = lerp(1.0, 0.78, k); ctx.scale(s, s);
+  const pw = W * 0.92, phh = H * 0.62, pad = 34, bottom = 210;
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 40 * k; ctx.fillStyle = '#fbf7f0';
+  ctx.fillRect(-pw / 2 - pad, -phh / 2 - pad, pw + pad * 2, phh + pad + bottom); ctx.shadowBlur = 0;
+  ctx.drawImage(ph, W * 0.04, H * 0.14, pw, phh, -pw / 2, -phh / 2, pw, phh);
+  ctx.textAlign = 'center'; ctx.font = '900 84px Montserrat'; ctx.fillStyle = lg(ctx, 0, phh / 2 + 60, 0, phh / 2 + 160, [[0, '#d8a03a'], [1, '#a8702a']]);
+  ctx.fillText('БАКТЫЛУУ БОЛГУЛА!', 0, phh / 2 + 130);
+  ctx.restore();
+  const f = range(lt, SNAP, SNAP + 0.35); if (f < 1) { ctx.fillStyle = `rgba(255,255,255,${1 - f})`; ctx.fillRect(0, 0, W, H); }
 }
 
 const S = [
   [0.0, sRecap], [9.0, sTamada], [15.0, sToastApa], [20.8, sToastUncle], [25.7, sToastGrandma],
-  [30.6, sToastAiperi], [35.9, sMontage], [44.4, sCouple], [50.0, sDance], [52.8, sStudio],
+  [30.6, sToastAiperi], [35.9, sMontage], [44.4, sCouple], [50.6, sPhoto], [52.8, sStudio],
 ];
 const renderFrame = makeRender(S, { END, TITLE_AT: 9.1, cool: (t) => t < 9.0, subsY: (t) => (t >= 35.9 && t < 44.4) ? 1790 : 1560 });
 window.renderFrame = renderFrame;

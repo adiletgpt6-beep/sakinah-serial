@@ -104,7 +104,7 @@ class Base(unittest.TestCase):
         (self.dir / "v.mp4").write_bytes(os.urandom(3500))
 
     def item(self, code="KG", **kw):
-        return {"channel": code, "file": "v.mp4", "title": "Тест", "description": "О", "tags": ["той"], "made_for_kids": False, **kw}
+        return {"channel": code, "file": "v.mp4", "title": "Тест", "description": "О", "tags": ["той"], "made_for_kids": False, "privacy": "private", **kw}
 
     def job(self, *items, id="j1"):
         p = self.dir / "job.json"
@@ -286,6 +286,12 @@ class Prepare(Base):
         self.assertEqual(i["body"]["status"]["privacyStatus"], "private")
         self.assertTrue(i["body"]["status"]["publishAt"].endswith("T13:00:00Z"))
         self.assertEqual(self.up(i)["state"], "запланировано")
+
+    def test_public_by_default(self):
+        it = self.item()
+        del it["privacy"]
+        self.assertEqual(self.up(self.prep(it)[0])["state"], "опубликовано")
+        self.assertEqual(self.prep(self.item())[0]["body"]["status"]["privacyStatus"], "private")
 
     def test_schedule_passed_on_resume(self):
         d = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()

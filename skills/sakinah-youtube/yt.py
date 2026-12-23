@@ -332,7 +332,7 @@ def prepare(item, job_id, base):
         raise YTError(f"{code}: YouTube не принимает знаки < и > в заголовке и описании.", "badJob")
     if not isinstance(item.get("made_for_kids"), bool):
         raise YTError(f"{code}: не указано, предназначено ли видео для детей (made_for_kids: true/false).", "needAudience")
-    privacy = item.get("privacy", "private")
+    privacy = item.get("privacy", "public")  # правило владельца: открыто, если не сказано иное
     if privacy not in ("private", "unlisted", "public"):
         raise YTError(f"{code}: видимость должна быть private, unlisted или public.", "badJob")
     when = None

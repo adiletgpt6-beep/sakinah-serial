@@ -1,0 +1,6 @@
+__pycache__/
+client_secret*.json
+*-env.txt
+store.json
+jobs.json
+.env

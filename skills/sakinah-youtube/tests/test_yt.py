@@ -239,6 +239,16 @@ class Upload(Base):
             self.assertEqual(yt.cmd_upload(p, code, self.f, lambda s: None), 0)
         self.assertEqual(len(self.f.videos), 3)
 
+    def test_notice(self):
+        (self.dir / "c.jpg").write_bytes(b"cover")
+        p = self.job(self.item(thumbnail="c.jpg", description="Описание #той"))
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            self.assertEqual(yt.cmd_upload(p, yt.confirm_code(yt.load_job(p)[0]), self.f, lambda s: None), 0)
+        self.assertIn("https://youtu.be/", o.getvalue().split("ОТПРАВЬ")[1])
+        files = [Path(l) for l in o.getvalue().splitlines() if "yt-post-" in l]
+        self.assertEqual([f.name for f in files], ["oblozhka.jpg", "opisanie.txt"])
+        self.assertEqual(files[1].read_text("utf-8"), "Тест\n\nОписание #той\n")
+
     def six(self):
         items = []
         for n in range(6):

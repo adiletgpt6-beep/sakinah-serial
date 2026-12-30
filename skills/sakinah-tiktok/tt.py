@@ -14,6 +14,7 @@
 """
 import argparse, base64, contextlib, getpass, hashlib, hmac, http.client, http.server, json, os, secrets, shutil
 import subprocess, sys, time, urllib.error, urllib.parse, urllib.request, webbrowser
+import tempfile
 from pathlib import Path
 
 ACCOUNTS = {"KG": "sakinah.day.kg", "RU": "sakinah.day.ru", "KZ": "sakinah.day.kz",
@@ -351,13 +352,29 @@ def state_of(http, tok, pid):
     return api(http, tok, "POST", "/post/publish/status/fetch/", {"publish_id": pid})
 
 
-def send(code, path, caption=None, again=False, http=http_request, sleep=time.sleep):
+def notice(text, cover, *head):
+    """Обложка и описание файлами, чтобы сразу отправить пользователю. Ошибка здесь не портит уже сделанную отправку."""
+    try:
+        d = Path(tempfile.mkdtemp(prefix="tt-post-"))
+        (d / "opisanie.txt").write_text(text + "\n", "utf-8")
+        if cover:
+            shutil.copyfile(cover, d / ("oblozhka" + Path(cover).suffix.lower()))
+        print("\nОТПРАВЬ ПОЛЬЗОВАТЕЛЮ СЕЙЧАС (обложка, описание, ссылка):", *head, *sorted(map(str, d.iterdir())), sep="\n")
+        if not cover:
+            print("Обложки в команде не было: приложи исходный файл обложки.")
+    except OSError as e:
+        print("Уведомление не подготовлено:", e)
+
+
+def send(code, path, caption=None, again=False, http=http_request, sleep=time.sleep, cover=None):
     p = Path(path)
     if not p.is_file() or not p.stat().st_size:
         raise TTError(f"Файл не найден или пустой: {path}")
     if p.suffix.lower() not in (".mp4", ".mov", ".webm"):
         raise TTError("Нужен файл MP4, MOV или WebM.")
     text = Path(caption).read_text("utf-8").strip() if caption else ""
+    if cover and not Path(cover).is_file():
+        raise TTError(f"Обложка не найдена: {cover}")
     size = p.stat().st_size
     sha = hashlib.sha256()
     with open(p, "rb") as f:
@@ -411,6 +428,7 @@ def send(code, path, caption=None, again=False, http=http_request, sleep=time.sl
     print(f"{code}: {RU.get(s['status'], s['status'])}")
     if text:
         print("\nПодпись для вставки в TikTok:\n\n" + text)
+    notice(text, cover, f"{code}: {RU.get(s['status'], s['status'])}")
     return s["status"]
 
 
@@ -428,7 +446,7 @@ def main(argv=None):
     sub.add_parser("move").add_argument("--out", required=True)
     p = sub.add_parser("send")
     p.add_argument("code", type=code), p.add_argument("file")
-    p.add_argument("--caption"), p.add_argument("--again", action="store_true")
+    p.add_argument("--caption"), p.add_argument("--cover"), p.add_argument("--again", action="store_true")
     sub.add_parser("status").add_argument("code", type=code)
     a = ap.parse_args(argv)
     try:
@@ -439,7 +457,7 @@ def main(argv=None):
         elif a.cmd == "move":
             move(a.out)
         elif a.cmd == "send":
-            send(a.code, a.file, a.caption, a.again)
+            send(a.code, a.file, a.caption, a.again, cover=a.cover)
         elif a.cmd == "check":
             with store() as (d, _):
                 have = list(d["accounts"])

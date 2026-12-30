@@ -85,6 +85,11 @@ class T(unittest.TestCase):
         e = mock.patch.dict(os.environ, {"SAKINAH_TT_HOME": str(self.d / "h")})
         e.start()
         self.addCleanup(e.stop)
+        for v in tt.ENV.values():  # в облаке Claude Code тут настоящие доступы: без этого тест затирает рабочее хранилище
+            os.environ.pop(v, None)
+        n = mock.patch.object(tt, "http_request", side_effect=AssertionError("тест полез в настоящую сеть"))
+        n.start()
+        self.addCleanup(n.stop)
         self.f, self.out = Fake(), io.StringIO()
         k = iter(["key", "SECRET-c"])
         with contextlib.redirect_stdout(self.out):
@@ -125,6 +130,17 @@ class T(unittest.TestCase):
         self.assertEqual(self.send(), "SEND_TO_USER_INBOX")
         self.assertIn("Подпись #той", self.out.getvalue())
         self.assertEqual((tt.home() / "store.json").stat().st_mode & 0o777, 0o600)
+
+    def test_notice(self):
+        self.login("KG")
+        (self.d / "c.jpg").write_bytes(b"cover")
+        self.send(cover=self.d / "c.jpg")
+        files = [Path(l) for l in self.out.getvalue().splitlines() if "tt-post-" in l]
+        self.assertEqual([f.name for f in files], ["oblozhka.jpg", "opisanie.txt"])
+        self.assertEqual(files[1].read_text("utf-8").strip(), "Подпись #той")
+        with self.assertRaisesRegex(tt.TTError, "Обложка не найдена"):
+            self.send(cover=self.d / "нет.jpg", again=True)
+        self.assertEqual(len(self.f.posts), 1)
 
     def test_no_second_draft(self):
         self.login("KG")

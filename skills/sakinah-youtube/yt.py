@@ -15,6 +15,7 @@
 """
 import argparse, base64, contextlib, hashlib, http.client, http.server, json, os, re, secrets, shutil
 import subprocess, sys, time, urllib.error, urllib.parse, urllib.request, webbrowser
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -718,6 +719,30 @@ def cmd_check(codes, http=http_request):
     return bad
 
 
+def notice(text, cover, *head):
+    """Обложка и описание файлами, чтобы сразу отправить пользователю. Ошибка здесь не портит уже сделанную отправку."""
+    try:
+        d = Path(tempfile.mkdtemp(prefix="yt-post-"))
+        (d / "opisanie.txt").write_text(text + "\n", "utf-8")
+        if cover:
+            shutil.copyfile(cover, d / ("oblozhka" + Path(cover).suffix.lower()))
+        print("\nОТПРАВЬ ПОЛЬЗОВАТЕЛЮ СЕЙЧАС (обложка, описание, ссылка):", *head, *sorted(map(str, d.iterdir())), sep="\n")
+        if not cover:
+            print("Обложки в команде не было: приложи исходный файл обложки.")
+    except OSError as e:
+        print("Уведомление не подготовлено:", e)
+
+
+def cmd_notice(code, vid, cover=None, http=http_request):
+    """Уведомление о видео, которое уже на YouTube, например когда вышло запланированное. Ничего не меняет."""
+    cl = Client(code, http)
+    s = video_state(cl, vid)
+    if cover and not Path(cover).is_file():
+        raise YTError(f"Обложка не найдена: {cover}")
+    text = cl.get("videos", part="snippet", id=vid)["items"][0]["snippet"].get("description", "")
+    notice(f"{s['title']}\n\n{text}", cover, f"{s['code']}: {s['state']}", s["url"])
+
+
 def cmd_upload(job, confirm, http=http_request, sleep=time.sleep):
     good, bad = load_job(job)
     if bad:
@@ -731,6 +756,8 @@ def cmd_upload(job, confirm, http=http_request, sleep=time.sleep):
         try:
             s = upload_one(i, http, sleep)
             print(f"{s['code']} | {s['title']} | {s['state']} | {s['url']}" + (f" | выход {s['publishAt']} UTC" if s["publishAt"] else ""))
+            sn = i["body"]["snippet"]
+            notice(f"{sn['title']}\n\n{sn['description']}", i["thumb"], f"{s['code']}: {s['state']}", s["url"])
         except (YTError, NetError) as e:
             rc = 1
             print(f"{i['code']} | {i['body']['snippet']['title']} | ошибка | {e}")
@@ -747,6 +774,7 @@ def main(argv=None):
     p = sub.add_parser("preview"); p.add_argument("job")
     p = sub.add_parser("upload"); p.add_argument("job"); p.add_argument("--confirm", required=True)
     p = sub.add_parser("status"); p.add_argument("code", type=code); p.add_argument("video")
+    p = sub.add_parser("notice"); p.add_argument("code", type=code); p.add_argument("video"); p.add_argument("--cover")
     sub.add_parser("jobs")
     a = ap.parse_args(argv)
     try:
@@ -776,6 +804,8 @@ def main(argv=None):
         elif a.cmd == "status":
             s = video_state(Client(a.code), a.video)
             print(json.dumps(s, ensure_ascii=False, indent=1))
+        elif a.cmd == "notice":
+            cmd_notice(a.code, a.video, a.cover)
         elif a.cmd == "jobs":
             for v in load("jobs.json").values():
                 print(f"{v.get('code')} | {v.get('state')} | {v.get('title')} | {v.get('video_id') or '-'} | {v.get('updated')}")

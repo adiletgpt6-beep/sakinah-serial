@@ -11,6 +11,7 @@ cat >> "$HOME/.claude/CLAUDE.md" <<'IGR'
 
 Instagram @sakinah.day connected: skill ~/.claude/skills/sakinah-instagram (script ig-publish.sh).
 - "Загрузи/выложи в Инстаграм (sakinah.day)" = use that skill; publish only what the user named.
+- After EVERY publication send the user a notification with the cover, the description and the post link (SendUserFile, proactive).
 - Token only via the graph.facebook.com Network secret; never ask for it in chat, print or store it.
 IGR
 fi
